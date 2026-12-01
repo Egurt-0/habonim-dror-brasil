@@ -39,3 +39,24 @@ def absoluta(url):
     if not url or url.startswith(("http://", "https://")):
         return url
     return f"{settings.SITE_URL}{url}"
+
+
+@register.filter
+def itens(texto):
+    """Texto de bloco com um item por linha → lista de {"titulo", "texto"}.
+
+    "Tnuá: Valores e símbolos." vira titulo="Tnuá", texto="Valores e símbolos.".
+    Linha sem ":" vira só texto. Linhas vazias são ignoradas. Usado nos infográficos de
+    cartões (valores na prática, temas das Shichavot Tzeirot…), editáveis pelo painel.
+    """
+    resultado = []
+    for linha in (texto or "").splitlines():
+        linha = linha.strip()
+        if not linha:
+            continue
+        titulo, separador, resto = linha.partition(":")
+        if separador and resto.strip():
+            resultado.append({"titulo": titulo.strip(), "texto": resto.strip()})
+        else:
+            resultado.append({"titulo": "", "texto": linha})
+    return resultado

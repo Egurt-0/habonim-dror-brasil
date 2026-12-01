@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Numero, Pilar, ReferenciaPedagogica, Tochnit
+from .models import EtapaJornada, Numero, Pilar, ReferenciaPedagogica, Tochnit
 
 
 @admin.register(Pilar)
@@ -26,3 +26,9 @@ class TochnitAdmin(admin.ModelAdmin):
 class NumeroAdmin(admin.ModelAdmin):
     list_display = ["valor", "prefixo", "rotulo", "destaque", "em_quem_somos", "ordem"]
     list_editable = ["destaque", "em_quem_somos", "ordem"]
+
+
+@admin.register(EtapaJornada)
+class EtapaJornadaAdmin(admin.ModelAdmin):
+    list_display = ["nome", "fase", "lema", "ordem"]
+    list_editable = ["ordem"]

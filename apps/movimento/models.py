@@ -1,5 +1,7 @@
 from django.db import models
 
+from apps.core.models import VALIDADOR_LINK_INTERNO
+
 
 class Ordenavel(models.Model):
     ordem = models.PositiveSmallIntegerField("ordem", default=0)
@@ -71,3 +73,26 @@ class Numero(Ordenavel):
 
     def __str__(self):
         return f"{self.valor} {self.rotulo}"
+
+
+class EtapaJornada(Ordenavel):
+    """Etapa da Jornada pedagógica (Processo educativo): de chanich a Kehilá HD."""
+
+    nome = models.CharField("nome", max_length=60, help_text="Ex.: Shichavot Tzeirot")
+    fase = models.CharField("fase da vida", max_length=60, blank=True, help_text="Ex.: A infância")
+    lema = models.CharField("lema", max_length=80, help_text="Ex.: Pertencer e descobrir.")
+    texto = models.TextField("texto", help_text="Uma ou duas frases.")
+    link = models.CharField(
+        "link do Saiba mais",
+        max_length=200,
+        blank=True,
+        validators=[VALIDADOR_LINK_INTERNO],
+        help_text="Opcional. Caminho interno, ex.: /atividades/#shnat",
+    )
+
+    class Meta(Ordenavel.Meta):
+        verbose_name = "etapa da jornada"
+        verbose_name_plural = "etapas da jornada"
+
+    def __str__(self):
+        return self.nome

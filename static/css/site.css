@@ -60,6 +60,8 @@ a:hover { color: var(--vermelho-escuro); }
 
 .pular { position: absolute; left: -999px; top: 0; background: var(--vermelho); color: var(--branco); padding: 0.5rem 1rem; z-index: 20; }
 .pular:focus { left: 0; }
+/* Texto só para leitor de tela (ex.: "Saiba mais sobre Bagrut"). */
+.visualmente-oculto { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 .sobretitulo {
   display: inline-flex; align-items: center; gap: 0.75rem;
@@ -386,6 +388,47 @@ details[open] summary { margin-bottom: 1rem; }
 .jornada__etapa--fim::before { content: "→"; }
 .jornada__etapa h4 { margin: 0 0 0.2rem; text-transform: uppercase; }
 .jornada__etapa p { margin: 0; color: var(--texto-suave); }
+
+/* Jornada pedagógica (Processo educativo): linha do tempo vertical, marcos vermelhos
+   numerados ligados por uma linha. Feito em CSS, sem imagem. */
+.trajetoria { list-style: none; margin: 2.5rem 0 0; padding: 0; position: relative; }
+.trajetoria::before { content: ""; position: absolute; left: 1.35rem; top: 1rem; bottom: 1rem; width: 3px; background: var(--vermelho); }
+.trajetoria__etapa { position: relative; padding: 0 0 2.25rem 4.25rem; }
+.trajetoria__etapa:last-child { padding-bottom: 0; }
+.trajetoria__marco {
+  position: absolute; left: 0; top: 0; width: 2.75rem; height: 2.75rem; border-radius: 50%;
+  display: grid; place-items: center; background: var(--vermelho); color: var(--branco);
+  font-weight: 900; font-size: 1.15rem; box-shadow: 0 0 0 5px var(--branco);
+}
+.trajetoria__fase { margin: 0.1rem 0 0.2rem; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--texto-suave); }
+.trajetoria__nome { margin: 0; font-size: 1.35rem; text-transform: uppercase; }
+.trajetoria__lema { margin: 0.25rem 0 0.5rem; font-size: 1.15rem; font-weight: 800; color: var(--vermelho); }
+.trajetoria__texto { margin: 0; max-width: 60ch; }
+.trajetoria__mais { display: inline-block; margin-top: 0.5rem; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--vermelho); text-decoration: none; }
+.trajetoria__mais:hover { text-decoration: underline; }
+.trajetoria__fecho { margin: 2.5rem 0 0; padding: 1.5rem 2rem; background: var(--vermelho); color: var(--branco); font-weight: 900; font-size: 1.35rem; text-transform: uppercase; letter-spacing: -0.01em; }
+
+/* Grupos das Shichavot Tzeirot: do mais novo ao mais velho, ligados por setas. */
+.grupos { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 0; }
+.grupo { display: flex; flex-direction: column; padding: 0.75rem 1.1rem; border: 2px solid var(--texto); }
+.grupo + .grupo { margin-left: 2rem; position: relative; }
+.grupo + .grupo::before { content: "→"; position: absolute; left: -1.5rem; top: 50%; transform: translateY(-50%); color: var(--vermelho); font-weight: 900; }
+.grupo__nome { font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; }
+.grupo__traducao { font-size: 0.85rem; color: var(--texto-suave); }
+@media (max-width: 700px) {
+  /* No celular: 2 por linha, sem setas (a ordem já vai do mais novo ao mais velho). */
+  .grupos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .grupo + .grupo { margin: 0; }
+  .grupo + .grupo::before { display: none; }
+  .trajetoria__fecho { font-size: 1.1rem; padding: 1.25rem; }
+}
+
+/* Temas das peulot (Shichavot Tzeirot): cartões com borda vermelha em cima. */
+.temas { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; counter-reset: tema; }
+.tema { counter-increment: tema; padding: 1.1rem 1.1rem 1.25rem; border-top: 4px solid var(--vermelho); background: var(--vermelho-claro); }
+.tema__titulo { margin: 0 0 0.35rem; text-transform: uppercase; font-size: 1rem; }
+.tema__titulo::before { content: counter(tema) ". "; color: var(--vermelho); }
+.tema__texto { margin: 0; color: var(--texto); }
 
 .proximo { margin: 4rem 0 1rem; padding: 2rem; background: var(--texto); color: var(--branco); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
 .proximo p { margin: 0; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }

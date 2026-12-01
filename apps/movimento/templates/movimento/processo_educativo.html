@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load glossario %}
+{% load glossario layout %}
 
 {% block titulo %}Processo educativo{% endblock %}
 
@@ -10,31 +10,77 @@
   {% include "includes/sumario.html" with itens=sumario %}
 
   <div class="pagina__corpo">
+    {% if etapas %}
+      <section class="secao" id="jornada-pedagogica">
+        <h2>Jornada pedagógica</h2>
+        {% if blocos.jornada_pedagogica.texto %}<div class="texto destaque">{{ blocos.jornada_pedagogica.texto|com_glossario }}</div>{% endif %}
+
+        {# Linha do tempo: na horizontal no computador, na vertical no celular. Só CSS. #}
+        <ol class="trajetoria">
+          {% for etapa in etapas %}
+            <li class="trajetoria__etapa">
+              <span class="trajetoria__marco" aria-hidden="true">{{ forloop.counter }}</span>
+              {% if etapa.fase %}<p class="trajetoria__fase">{{ etapa.fase }}</p>{% endif %}
+              <h3 class="trajetoria__nome">{{ etapa.nome }}</h3>
+              <p class="trajetoria__lema">{{ etapa.lema }}</p>
+              <p class="trajetoria__texto">{{ etapa.texto|com_glossario_inline }}</p>
+              {% if etapa.link %}<a class="trajetoria__mais" href="{{ etapa.link }}">Saiba mais <span aria-hidden="true">→</span><span class="visualmente-oculto"> sobre {{ etapa.nome }}</span></a>{% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+        {% if blocos.jornada_fecho.texto %}<p class="trajetoria__fecho">{{ blocos.jornada_fecho.texto }}</p>{% endif %}
+      </section>
+    {% endif %}
+
     <section class="secao" id="shichavot-tzeirot">
       <h2>Shichavot Tzeirot</h2>
       {% include "includes/secao.html" with bloco=blocos.st_intro nivel=3 %}
+
+      {% if blocos.st_grupos.texto %}
+        <h3>{{ blocos.st_grupos.titulo|default:"Os grupos" }}</h3>
+        <ol class="grupos">
+          {% for grupo in blocos.st_grupos.texto|itens %}
+            <li class="grupo"><span class="grupo__nome">{{ grupo.titulo|default:grupo.texto }}</span>{% if grupo.titulo %} <span class="grupo__traducao">{{ grupo.texto }}</span>{% endif %}</li>
+          {% endfor %}
+        </ol>
+      {% endif %}
+
+      {% include "includes/secao.html" with bloco=blocos.st_temas_intro nivel=3 id="temas" %}
+      {% if blocos.st_temas.texto %}
+        <ol class="temas">
+          {% for tema in blocos.st_temas.texto|itens %}
+            <li class="tema">
+              {% if tema.titulo %}<h4 class="tema__titulo">{{ tema.titulo|com_glossario_inline }}</h4>{% endif %}
+              <p class="tema__texto">{{ tema.texto|com_glossario_inline }}</p>
+            </li>
+          {% endfor %}
+        </ol>
+      {% endif %}
     </section>
 
     <section class="secao" id="shichavot-bogrot">
       <h2>Shichavot Bogrot</h2>
       {% include "includes/secao.html" with bloco=blocos.sb_intro nivel=3 %}
-      {% include "includes/secao.html" with bloco=blocos.sb_hagshem nivel=3 id="projeto-hagshem" %}
 
-      <h3>{{ blocos.sb_tochniot.titulo|default:"Temas das tochniot" }}</h3>
-      {% if blocos.sb_tochniot.texto %}<div class="texto">{{ blocos.sb_tochniot.texto|com_glossario }}</div>{% endif %}
-      <ol class="jornada">
-        {% for tochnit in tochniot %}
-          <li class="jornada__etapa">
-            <h4>{{ tochnit.nome }}</h4>
-            <p>{{ tochnit.temas|com_glossario_inline }}</p>
+      {# Tochniot ficam dentro do Projeto Hagshem, não como tema separado (pedido do cliente). #}
+      <div id="projeto-hagshem">
+        {% include "includes/secao.html" with bloco=blocos.sb_hagshem nivel=3 %}
+        <h4>{{ blocos.sb_tochniot.titulo|default:"Temas das tochniot" }}</h4>
+        {% if blocos.sb_tochniot.texto %}<div class="texto">{{ blocos.sb_tochniot.texto|com_glossario }}</div>{% endif %}
+        <ol class="jornada">
+          {% for tochnit in tochniot %}
+            <li class="jornada__etapa">
+              <h4>{{ tochnit.nome }}</h4>
+              <p>{{ tochnit.temas|com_glossario_inline }}</p>
+            </li>
+          {% endfor %}
+          <li class="jornada__etapa jornada__etapa--fim">
+            <h4>Shnat e Bagrut</h4>
+            <p>Um ano de formação em Israel e, na volta, a atuação como madrich na gestão do snif.</p>
           </li>
-        {% endfor %}
-        <li class="jornada__etapa jornada__etapa--fim">
-          <h4>Shnat e Bagrut</h4>
-          <p>Um ano de formação em Israel e, na volta, a atuação como madrich na gestão do snif.</p>
-        </li>
-      </ol>
-      {% if blocos.sb_tochniot_fecho.texto %}<div class="texto">{{ blocos.sb_tochniot_fecho.texto|com_glossario }}</div>{% endif %}
+        </ol>
+        {% if blocos.sb_tochniot_fecho.texto %}<div class="texto">{{ blocos.sb_tochniot_fecho.texto|com_glossario }}</div>{% endif %}
+      </div>
     </section>
 
     {% url 'movimento:atividades' as url_proximo %}
