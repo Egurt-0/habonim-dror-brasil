@@ -53,3 +53,31 @@ def test_faixa_do_topo_com_o_slogan(capa):
 def test_sem_bibliotecas_de_fora(capa):
     # LGPD: nada carregado de servidor de terceiros (vale também para o experimento).
     assert "cdn" not in capa.lower() and "googleapis" not in capa
+
+
+@pytest.mark.django_db
+def test_inicio_e_so_a_interface(capa):
+    assert '<body class="x3d-so-capa">' in capa
+    sairam = ['class="argumentos"', 'class="topicos"', 'class="chamada"', '<footer class="rodape">']
+    for secao in sairam:
+        assert secao not in capa
+
+
+@pytest.mark.django_db
+def test_links_do_rodape_continuam_na_inicio(capa):
+    rodape = capa.split('class="x3d-capa__rodape"')[1].split("</nav>")[0]
+    assert 'href="/privacidade/"' in rodape
+    assert 'href="https://www.instagram.com/habonim_dror_brasil/"' in rodape
+    assert 'href="/contas/entrar/?next=/"' in rodape
+    assert "Dudu e Roby" in rodape
+
+
+@pytest.mark.django_db
+def test_estrela_central_leva_a_quem_somos(capa):
+    assert '<a class="x3d-centro" href="/quem-somos/" aria-label="Quem somos">' in capa
+
+
+@pytest.mark.django_db
+def test_outras_paginas_continuam_com_rodape_completo(client):
+    html = client.get(reverse("movimento:participe")).content.decode()
+    assert '<footer class="rodape">' in html and "x3d-so-capa" not in html

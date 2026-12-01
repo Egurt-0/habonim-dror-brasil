@@ -42,7 +42,7 @@
   </style></noscript>
   {% block cabeca %}{% endblock %}
 </head>
-<body>
+<body{% block corpo_classe %}{% endblock %}>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
   {# EXPERIMENTO 3D: faixa do topo com o slogan. #}
@@ -111,6 +111,7 @@
     {% block conteudo %}{% endblock %}
   </main>
 
+  {% block rodape %}
   <footer class="rodape">
     <div class="container rodape__grade">
       <div class="rodape__identidade">
@@ -132,5 +133,6 @@
     </div>
     <p class="container rodape__credito">Site desenvolvido e doado por Dudu e Roby.</p>
   </footer>
+  {% endblock %}
 </body>
 </html>

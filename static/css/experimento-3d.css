@@ -36,7 +36,7 @@ body { background: #090707; }
   background: radial-gradient(ellipse at 62% 55%, rgb(218 34 30 / 0.16) 0%, transparent 55%), #090707;
 }
 .x3d-capa .x3d-cena { position: absolute; inset: 0; height: auto; }
-.x3d-capa .x3d-plano { scale: var(--escala, 1); translate: var(--desloca-x, 9%) 2%; }
+.x3d-capa .x3d-plano { scale: var(--escala, 1); translate: var(--desloca-x, 9%) var(--desloca-y, 2%); }
 .x3d-capa__texto { position: absolute; left: 0; right: 0; top: clamp(1.5rem, 5vh, 3.5rem); pointer-events: none; }
 .x3d-capa__texto > * { pointer-events: auto; max-width: 30rem; }
 .x3d-capa__titulo { font-size: clamp(2.2rem, 4.6vw, 4rem); line-height: 1; letter-spacing: -0.035em; font-weight: 700; margin: 0 0 1rem; text-transform: none; }
@@ -151,7 +151,7 @@ body { background: #090707; }
   .x3d-capa { height: auto; min-height: calc(100svh - var(--altura-topo) - 38px); display: flex; flex-direction: column; }
   .x3d-capa__texto { position: relative; top: 0; padding-top: 2rem; }
   .x3d-capa .x3d-cena { position: relative; inset: auto; flex: 1; min-height: 420px; }
-  .x3d-capa .x3d-plano { translate: 0 -4%; }
+  .x3d-capa .x3d-plano { translate: var(--desloca-x, 0px) -4%; }
   .x3d-capa__dica { bottom: 3.5rem; }
 }
 @media (max-width: 520px) {
@@ -270,3 +270,39 @@ body { background: #090707; }
 .topico--sem-foto::after { display: none; }
 .topico--sem-foto:hover { border-color: rgb(218 34 30 / 0.6); box-shadow: 0 0 50px -10px var(--x3d-brilho); }
 .topico--sem-foto .topico__num { color: var(--vermelho-texto); }
+
+/* ==========================================================================
+   Início = SÓ a interface, cobrindo 100% da tela (body.x3d-so-capa)
+   A cena fica fixa atrás de tudo; faixa e topo ficam transparentes por cima dela.
+   ========================================================================== */
+.x3d-so-capa { overflow: hidden; }
+.x3d-so-capa .x3d-faixa, .x3d-so-capa .topo { position: relative; z-index: 5; }
+.x3d-so-capa .topo { background: linear-gradient(180deg, rgb(9 7 7 / 0.85), rgb(9 7 7 / 0)); border-bottom: 0; backdrop-filter: none; }
+.x3d-so-capa .x3d-capa {
+  position: fixed; inset: 0; z-index: 0; height: auto; min-height: 0;
+  background: radial-gradient(ellipse at 60% 58%, rgb(218 34 30 / 0.2) 0%, transparent 50%), #090707;
+}
+.x3d-so-capa .x3d-capa .x3d-cena { position: absolute; inset: 0; }
+/* A grade do chão vai até as bordas da tela */
+.x3d-so-capa .x3d-chao { inset: -1400px; background-size: 60px 60px; mask-image: radial-gradient(circle at 50% 50%, #000 18%, transparent 46%); }
+.x3d-so-capa .x3d-capa__texto { top: calc(var(--altura-topo) + 38px + clamp(1.5rem, 4vh, 3rem)); z-index: 2; }
+.x3d-so-capa .x3d-capa__dica { bottom: 3.2rem; }
+
+/* Rodapé da Início: uma linha discreta no canto inferior */
+.x3d-capa__rodape {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1.4rem;
+  padding: 0.9rem 1rem; font-size: 0.72rem; color: var(--texto-suave);
+}
+.x3d-capa__rodape a { color: var(--texto-suave); text-decoration: none; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.x3d-capa__rodape a:hover { color: var(--vermelho-texto); }
+
+/* Celular: não cabe tudo numa tela — a Início rola normalmente (texto em cima, cena embaixo). */
+@media (max-width: 1000px) {
+  .x3d-so-capa { overflow: auto; }
+  .x3d-so-capa .x3d-capa { position: relative; inset: auto; min-height: calc(100svh - var(--altura-topo) - 38px); display: flex; flex-direction: column; }
+  .x3d-so-capa .x3d-capa__texto { position: relative; top: 0; }
+  .x3d-so-capa .x3d-capa .x3d-cena { position: relative; inset: auto; flex: 1; min-height: 46svh; overflow: hidden; }
+  .x3d-capa__rodape { position: relative; }
+  .x3d-so-capa .x3d-capa__dica { position: relative; left: auto; bottom: auto; translate: none; text-align: center; margin: 1.75rem 0 0.25rem; }
+  .x3d-so-capa .x3d-capa__titulo { font-size: clamp(2rem, 9vw, 2.6rem); }
+}

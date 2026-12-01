@@ -8,9 +8,13 @@ sem decisão explícita dele. O site oficial continua na `main`, intacto.
 
 - Escuro por padrão (o botão de sol/lua ainda troca para o claro).
 - Faixa vermelha no topo com o slogan; botões em pílula.
-- **Capa em tela cheia**: a cena ocupa a tela toda (escala pelo tamanho da janela), com o
-  título compacto no canto. Clicar numa peça dá **zoom** nela e abre a página; a **estrela do
-  centro leva a Quem somos**. O resto da Início (diferencial, números, tópicos) vem rolando.
+- **A Início é SÓ a interface, cobrindo 100% da tela** (sem rolagem no computador): a cena
+  fica atrás da faixa e do topo (transparente), a grade do chão vai até as bordas e a escala
+  acompanha a janela. Toda a navegação parte dela: clicar numa peça dá **zoom** e abre a
+  página; a **estrela do centro leva a Quem somos**. Saíram da Início o "Nosso diferencial",
+  a faixa de números, os tópicos e a chamada final; o rodapé vira uma linha discreta no canto
+  (Privacidade, Instagram, Entrar, crédito). No celular a Início rola (cena em cima, texto
+  embaixo). Os testes da Início oficial ficam **pulados** nesta branch (lista no `conftest.py`).
 - **O site inteiro no mesmo estilo**:
   - cabeçalho de cada página escuro, com uma **peça isométrica** ao lado do título (com foto,
     a foto vira o topo da peça; sem foto, topo vinho com a estrela oficial);

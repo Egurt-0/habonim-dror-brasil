@@ -3,6 +3,8 @@
 
 {% block titulo %}Habonim Dror Brasil{% endblock %}
 {% block titulo_sufixo %}{% endblock %}
+{# EXPERIMENTO 3D: a Início é só a interface, em tela cheia, sem rolagem. #}
+{% block corpo_classe %} class="x3d-so-capa"{% endblock %}
 {% block imagem_compartilhar %}{% if fotos_fundo %}{% static fotos_fundo.0 %}{% else %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block cabeca %}
@@ -89,59 +91,21 @@ Nada de imagem gerada: só a logo oficial (semel-branco.png) sobre a peça centr
     <p class="x3d-capa__sub">{{ blocos.home_hero.texto|com_glossario_inline }}</p>
     <div class="x3d-capa__acoes">
       <a class="x3d-pilula x3d-pilula--cheia" href="{% url 'snifim:saber_mais' %}">Encontre seu snif</a>
-      <a class="x3d-pilula" href="#por-que">Saiba mais</a>
+      <a class="x3d-pilula" href="{% url 'movimento:quem_somos' %}">Quem somos</a>
     </div>
   </div>
 
   <p class="x3d-capa__dica" aria-hidden="true">Clique numa peça para explorar</p>
-  <a class="x3d-capa__rolar" href="#por-que" aria-label="Rolar para o conteúdo"></a>
+
+  {# O rodapé, na Início, vira esta linha discreta no canto (os links não somem). #}
+  <nav class="x3d-capa__rodape" aria-label="Rodapé">
+    <a href="{% url 'core:privacidade' %}">Privacidade</a>
+    {% if instagram_nacional %}<a href="https://www.instagram.com/{{ instagram_nacional }}/" rel="noopener" target="_blank">Instagram</a>{% endif %}
+    {% if not user.is_authenticated %}<a href="{% url 'contas:entrar' %}?next={{ request.path|urlencode }}">Entrar</a>{% endif %}
+    <span>Site desenvolvido e doado por Dudu e Roby.</span>
+  </nav>
 </section>
 
-<section class="argumentos" id="por-que">
-  <div class="container">
-    <p class="sobretitulo">Nosso diferencial</p>
-    <ol class="argumentos__lista">
-      {% for bloco in argumentos %}
-        <li class="argumento">
-          <span class="argumento__num">{{ forloop.counter|stringformat:"02d" }}</span>
-          <h2 class="argumento__titulo">{{ bloco.titulo }}</h2>
-          <div class="texto">{{ bloco.texto|com_glossario }}</div>
-        </li>
-      {% endfor %}
-    </ol>
-  </div>
-</section>
-
-<section class="faixa">
-  <div class="container">
-    {% include "includes/numeros.html" %}
-  </div>
-</section>
-
-<section class="topicos" id="topicos">
-  <div class="container">
-    <p class="sobretitulo">Explore</p>
-    <h2 class="topicos__titulo">Conheça a tnuá</h2>
-  </div>
-  <div class="container topicos__grade">
-    {% for topico in topicos %}
-      <a class="topico{% if not topico.foto %} topico--sem-foto{% endif %}" href="{{ topico.link }}"{% if topico.foto %} style="background-image: url('{% static topico.foto %}')"{% endif %}>
-        <span class="topico__num">{{ forloop.counter|stringformat:"02d" }}</span>
-        <span class="topico__corpo">
-          <span class="topico__titulo">{{ topico.titulo }}</span>
-          <span class="topico__resumo">{{ topico.resumo }}</span>
-          <span class="topico__mais">Saiba mais <span aria-hidden="true">→</span></span>
-        </span>
-      </a>
-    {% endfor %}
-  </div>
-</section>
-
-<section class="chamada">
-  <div class="container">
-    {% if logos.completo %}<img class="chamada__logo" src="{% static logos.completo %}" alt="Habonim Dror Brasil">{% endif %}
-    <p class="chamada__texto">{{ slogan }}</p>
-    <a class="botao botao--grande botao--claro" href="{% url 'snifim:saber_mais' %}">Quero saber mais</a>
-  </div>
-</section>
 {% endblock %}
+
+{% block rodape %}{% endblock %}

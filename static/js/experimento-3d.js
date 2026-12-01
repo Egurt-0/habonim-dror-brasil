@@ -18,10 +18,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const ajustarEscala = () => {
       const largo = window.innerWidth > 1000;
       // A cena tem 600×600 "no chão"; desenhada em perspectiva ocupa ~900×620 na tela.
+      // Na tela cheia ela cresce até ocupar a altura livre (abaixo do topo) e a largura à
+      // direita do texto.
       const area = cena.getBoundingClientRect();
-      const escala = Math.max(0.42, Math.min(area.width / (largo ? 1180 : 900), area.height / 660, 1.4));
+      const livreEmCima = largo ? 130 : 0; // faixa + topo por cima da cena
+      const altura = area.height - livreEmCima;
+      const escala = largo
+        ? Math.max(0.6, Math.min((area.width * 0.78) / 900, altura / 600, 2.2))
+        : Math.max(0.5, Math.min(area.width / 620, area.height / 560, 1.2)); // celular: maior, bordas cortadas
       plano.style.setProperty("--escala", escala.toFixed(3));
-      plano.style.setProperty("--desloca-x", largo ? `${Math.round(area.width * 0.17)}px` : "0px");
+      plano.style.setProperty("--desloca-x", `${Math.round(area.width * (largo ? 0.13 : -0.1))}px`);
+      plano.style.setProperty("--desloca-y", largo ? `${Math.round(livreEmCima / 2)}px` : "0px");
     };
     ajustarEscala();
     window.addEventListener("resize", ajustarEscala);
