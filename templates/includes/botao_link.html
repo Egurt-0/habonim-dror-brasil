@@ -1,0 +1,7 @@
+{% comment %}
+Botão para fora do site, vindo de um bloco "<chave>_link": título = texto do botão,
+texto = endereço. Só aparece com endereço https:// (evita link quebrado ou "javascript:").
+Parâmetro opcional: classe_botao (ex.: botao--claro). Não usar "classe": colide com a da seção.
+{% endcomment %}{% with endereco=bloco.texto.strip %}{% if bloco.titulo and endereco|slice:":8" == "https://" %}
+<p class="botao-link"><a class="botao{% if classe_botao %} {{ classe_botao }}{% endif %}" href="{{ endereco }}" rel="noopener" target="_blank">{{ bloco.titulo }}<span class="visualmente-oculto"> (abre em outra aba)</span></a></p>
+{% endif %}{% endwith %}

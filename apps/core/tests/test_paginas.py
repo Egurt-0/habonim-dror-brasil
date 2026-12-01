@@ -27,7 +27,7 @@ def test_paginas_publicas_abrem_sem_login(client, nome, trecho):
 
 @pytest.mark.django_db
 def test_bloco_vazio_nao_aparece(client):
-    # O Censo ainda não tem texto: a seção não deve aparecer.
+    BlocoTexto.objects.filter(chave="kh_censo").update(texto="")
     html = client.get(reverse("movimento:kehila")).content.decode()
     assert 'id="censo"' not in html
 

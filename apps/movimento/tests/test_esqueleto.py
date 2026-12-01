@@ -72,7 +72,7 @@ def test_menu_lateral_aponta_para_secoes_que_existem(client, nome, ancoras):
 
 @pytest.mark.django_db
 def test_secao_sem_texto_some_tambem_do_menu_lateral(client):
-    # O Censo ainda não tem texto.
+    BlocoTexto.objects.filter(chave="kh_censo").update(texto="")
     html = client.get(reverse("movimento:kehila")).content.decode()
     assert 'href="#censo"' not in html
     BlocoTexto.objects.filter(chave="kh_censo").update(texto="Participe do Censo.")

@@ -430,6 +430,13 @@ details[open] summary { margin-bottom: 1rem; }
 .tema__titulo::before { content: counter(tema) ". "; color: var(--vermelho); }
 .tema__texto { margin: 0; color: var(--texto); }
 
+/* Botão para fora do site no fim de uma seção (texto do botão vem do painel e pode ser longo). */
+.botao-link { margin: 1.5rem 0 0; }
+.botao-link .botao { white-space: normal; text-align: center; line-height: 1.4; }
+/* Sobre fundo vermelho: botão branco com texto vermelho. */
+.secao--destaque .botao { background: var(--branco); border-color: var(--branco); color: var(--vermelho); }
+.secao--destaque .botao:hover { background: transparent; color: var(--branco); }
+
 /* "Como participar?" no fim das machanot (Atividades): quadro claro com botão. */
 .participar { margin: 1.5rem 0 0; padding: 1.25rem 1.5rem; background: var(--vermelho-claro); border-left: 4px solid var(--vermelho); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
 .participar__titulo { flex-basis: 100%; margin: 0; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; color: var(--vermelho-escuro); }
