@@ -17,6 +17,8 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import { FontLoader } from "three/addons/loaders/FontLoader.js";
+import { TextGeometry } from "three/addons/geometries/TextGeometry.js";
 
 const COR = {
   fundo: 0x090707,
@@ -84,6 +86,36 @@ function rotulo(texto, largura, profundidade, opcoes) {
   geo.rotateY(Math.PI / 2);
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
   return new THREE.Mesh(geo, mat);
+}
+
+// Texto em 3D de verdade (extrudado), deitado sobre a peça na mesma direção de leitura dos
+// rótulos. Fonte: subconjunto da Noto Sans Bold (OFL) em static/experimento-3d/.
+let fonte3d = null;
+function texto3d(texto, larguraMax, alturaMax, { cor = 0xf1ecec, espessura = 0.035 } = {}) {
+  if (!fonte3d) return null;
+  const geo = new TextGeometry(texto.toUpperCase(), {
+    font: fonte3d,
+    size: 1,
+    depth: 1,
+    curveSegments: 6,
+    bevelEnabled: true,
+    bevelThickness: 0.02,
+    bevelSize: 0.008,
+    bevelSegments: 1,
+  });
+  geo.center();
+  geo.computeBoundingBox();
+  const caixa = geo.boundingBox;
+  const escala = Math.min(larguraMax / (caixa.max.x - caixa.min.x), alturaMax / (caixa.max.y - caixa.min.y));
+  geo.scale(escala, escala, espessura / (caixa.max.z - caixa.min.z));
+  // Deitado (face para cima) e lendo ao longo de -z, como os rótulos da referência.
+  geo.rotateX(-Math.PI / 2);
+  geo.rotateY(Math.PI / 2);
+  geo.translate(0, espessura / 2, 0);
+  const malha = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: cor, roughness: 0.4, metalness: 0.1 }));
+  malha.castShadow = true;
+  malha.raycast = naoClica;
+  return malha;
 }
 
 function contorno(geo, cor = COR.linha, opacidade = 0.3) {
@@ -296,6 +328,11 @@ async function montarCapa(capa) {
     mundo.add(obj);
   };
 
+  try {
+    if (capa.dataset.fonte3d) fonte3d = await new FontLoader().loadAsync(capa.dataset.fonte3d);
+  } catch (erro) {
+    console.warn("Fonte 3D não carregou; ficam os rótulos chapados.", erro);
+  }
   marcar("pecas: inicio centro");
   // --- Peça central: três camadas, topo vinho, estrela extrudada ---
   const centro = new THREE.Group();
@@ -361,7 +398,9 @@ async function montarCapa(capa) {
       gaveta.position.y = k * 0.1;
       g.add(gaveta);
     }
-    const etiqueta = rotulo(nome.replace(" ", "\n"), lz * 0.86, lx * 0.6, { tamanho: nome.length > 10 ? 70 : 92 });
+    const etiqueta =
+      texto3d(nome.replace(" ", "\n"), lz * 0.62, lx * 0.5) ||
+      rotulo(nome.replace(" ", "\n"), lz * 0.86, lx * 0.6, { tamanho: nome.length > 10 ? 70 : 92 });
     etiqueta.position.y = 0.4 + 0.046;
     g.add(etiqueta);
     // portas no topo
@@ -398,7 +437,7 @@ async function montarCapa(capa) {
     );
     icone.position.set(0, 0.06, lz / 2 - 0.26);
     g.add(icone);
-    const etiqueta = rotulo(nome, lz * 0.62, lx * 0.7, { tamanho: 100 });
+    const etiqueta = texto3d(nome, lz * 0.58, lx * 0.42) || rotulo(nome, lz * 0.62, lx * 0.7, { tamanho: 100 });
     etiqueta.position.set(0, 0.045, -0.16);
     g.add(etiqueta);
     quedas(g, lx, lz, 0.55);
@@ -421,7 +460,7 @@ async function montarCapa(capa) {
     pilula.castShadow = pilula.receiveShadow = true;
     const g = new THREE.Group();
     g.add(pilula, contorno(geo, 0xffffff, 0.5));
-    const etiqueta = rotulo(texto, 1.15, 0.3, { tamanho: 90, cor: "#b8aeaf" });
+    const etiqueta = texto3d(texto, 0.95, 0.15, { cor: 0xb8aeaf, espessura: 0.025 }) || rotulo(texto, 1.15, 0.3, { tamanho: 90, cor: "#b8aeaf" });
     etiqueta.position.y = 0.002;
     g.add(etiqueta);
     g.position.set(3.05 - 0.62 * i, 0.2, -0.1 - 0.72 * i);
@@ -469,17 +508,26 @@ async function montarCapa(capa) {
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(w, h);
     materiaisLinha.forEach((m) => m.resolution.set(w, h));
+    // Enquadramento automático: a cena (medida de verdade) é encaixada, com o maior zoom que
+    // couber, na área livre — no computador, à direita do texto, entre o menu e o rodapé;
+    // no celular, no espaço todo da cena. Vale para qualquer tamanho de tela.
     const largo = window.innerWidth > 1000;
-    // "Altura" do mundo que cabe na tela; menor = mais zoom.
-    const alturaMundo = largo ? 6.2 : 8.0;
-    const aspecto = w / h;
-    camera.left = (-alturaMundo * aspecto) / 2;
-    camera.right = (alturaMundo * aspecto) / 2;
-    camera.top = alturaMundo / 2;
-    camera.bottom = -alturaMundo / 2;
-    // Como a referência: no computador a cena fica centralizada na metade direita.
-    if (largo) camera.setViewOffset(w, h, -w * 0.19, -h * 0.13, w, h);
-    else camera.clearViewOffset();
+    const caixaCapa = cenaCss.getBoundingClientRect();
+    const texto = capa.querySelector(".x3d-capa__texto");
+    const fimTexto = largo && texto ? texto.getBoundingClientRect().right - caixaCapa.left + 24 : 0;
+    const area = largo
+      ? { esq: fimTexto, dir: w - 16, topo: 120, base: h - 80 }
+      : { esq: 8, dir: w - 8, topo: 12, base: h - 12 };
+    const lw = area.dir - area.esq;
+    const lh = area.base - area.topo;
+    const k = Math.min(lw / extensao.largura, lh / extensao.altura); // pixels por unidade do mundo
+    const cxTela = (area.esq + area.dir) / 2;
+    const cyTela = (area.topo + area.base) / 2;
+    camera.left = extensao.cx - cxTela / k;
+    camera.right = camera.left + w / k;
+    camera.top = extensao.cy + cyTela / k;
+    camera.bottom = camera.top - h / k;
+    camera.clearViewOffset();
     camera.updateProjectionMatrix();
   };
 
@@ -593,6 +641,34 @@ async function montarCapa(capa) {
     composer.render();
   };
 
+  // Extensão da cena vista pela câmera (só as peças; chão, grade e brilho ficam de fora).
+  // Mede peça por peça (cada uma é pequena, então a caixa dela é justa). Uma caixa só em volta
+  // de tudo exagerava ~40%: a cena é um losango na vista isométrica e os cantos dela ficam vazios.
+  camera.updateMatrixWorld();
+  const vista = new THREE.Box3();
+  const canto = new THREE.Vector3();
+  const caixaPeca = new THREE.Box3();
+  mundo.updateMatrixWorld(true);
+  animados.forEach(({ obj }) => {
+    obj.traverse((o) => {
+      if (!o.isMesh) return; // as malhas definem a silhueta (linhas pontilhadas ficam de fora)
+      caixaPeca.setFromObject(o);
+      for (const x of [caixaPeca.min.x, caixaPeca.max.x])
+        for (const y of [caixaPeca.min.y, caixaPeca.max.y])
+          for (const z of [caixaPeca.min.z, caixaPeca.max.z])
+            vista.expandByPoint(canto.set(x, y, z).applyMatrix4(camera.matrixWorldInverse));
+    });
+  });
+  const caixaCena = vista; // só para o registro de depuração abaixo
+  const folga = 1.06; // um respiro para o "levantar" do hover e o movimento do mouse
+  const extensao = {
+    largura: (vista.max.x - vista.min.x) * folga,
+    altura: (vista.max.y - vista.min.y) * folga,
+    cx: (vista.max.x + vista.min.x) / 2,
+    cy: (vista.max.y + vista.min.y) / 2,
+  };
+
+  window.__x3dExtensao = { ...extensao, caixa: [caixaCena.min.toArray().map((v) => +v.toFixed(2)), caixaCena.max.toArray().map((v) => +v.toFixed(2))] };
   enquadrar();
   cenaCss.appendChild(renderer.domElement);
   marcar("cena: antes do 1º quadro");

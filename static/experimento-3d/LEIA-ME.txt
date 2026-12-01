@@ -1,0 +1,8 @@
+Arquivos do EXPERIMENTO 3D (branch experimento/3d):
+
+- semel-vetor.svg: o arquivo oficial static/img/logos/semel-branco.png vetorizado
+  AUTOMATICAMENTE (potrace), só para extrudar a logo em 3D. Não redesenhado à mão.
+  Não usar como logo oficial.
+- noto-sans-bold.typeface.json: subconjunto (A-Z, acentos do português, números) da
+  fonte Noto Sans Bold, licença SIL Open Font License 1.1, convertido para o formato
+  "typeface" da Three.js, para as letras em 3D da cena.

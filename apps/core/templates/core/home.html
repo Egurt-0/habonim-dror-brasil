@@ -33,6 +33,8 @@
   <link rel="modulepreload" href="{% static 'vendor/three/addons/lines/LineSegments2.js' %}">
   <link rel="modulepreload" href="{% static 'vendor/three/addons/lines/LineSegmentsGeometry.js' %}">
   <link rel="modulepreload" href="{% static 'vendor/three/addons/lines/LineMaterial.js' %}">
+  <link rel="modulepreload" href="{% static 'vendor/three/addons/loaders/FontLoader.js' %}">
+  <link rel="modulepreload" href="{% static 'vendor/three/addons/geometries/TextGeometry.js' %}">
   <script type="module" src="{% static 'js/cena-3d.js' %}"></script>
 {% endblock %}
 
@@ -47,7 +49,7 @@ EXPERIMENTO 3D (branch experimento/3d): a capa é a cena isométrica em TELA CHE
 Cada peça leva a uma página; ao clicar, a cena dá zoom na peça antes de abrir (experimento-3d.js).
 Nada de imagem gerada: só a logo oficial (semel-branco.png) sobre a peça central.
 {% endcomment %}
-<section class="x3d-capa" data-logo-vetor="{% static 'experimento-3d/semel-vetor.svg' %}">
+<section class="x3d-capa" data-logo-vetor="{% static 'experimento-3d/semel-vetor.svg' %}" data-fonte3d="{% static 'experimento-3d/noto-sans-bold.typeface.json' %}">
   <div class="x3d-cena" role="navigation" aria-label="Mapa do site">
     <div class="x3d-plano">
       <div class="x3d-chao" aria-hidden="true"></div>

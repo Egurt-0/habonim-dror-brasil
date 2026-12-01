@@ -47,6 +47,11 @@ sem decisão explícita dele. O site oficial continua na `main`, intacto.
     MSAA; contornos e tracejados são linhas grossas antisserrilhadas (`LineSegments2`);
     rótulos em 2x; tons `Neutral` (cores fiéis); brilho do chão com dithering (sem anéis).
     Em produção, o WhiteNoise comprime a Three.js (~4x menor que no servidor de testes).
+  - **Letras em 3D** (rodada 9): os nomes das peças e os números das pílulas são texto
+    extrudado (fonte Noto Sans Bold, OFL, só as letras usadas: `noto-sans-bold.typeface.json`).
+  - **Enquadramento automático**: a cena é medida peça por peça e encaixada, com o maior zoom
+    que couber, na área livre à direita do texto (entre o menu e o rodapé). Preenche o lado
+    direito em qualquer tamanho de tela.
 - **Capa — a cena em CSS (reserva)** (CSS 3D, sem biblioteca, sem imagem gerada):
   - no centro, a peça vinho com a **estrela oficial** (`semel-branco.png`);
   - caixas: Snifim, Processo educativo, Atividades;
