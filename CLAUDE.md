@@ -104,6 +104,10 @@ A fazer, por fase:
   - `semel-circulo.png`: ícone da aba
 - **Nunca desenhar, recriar, recortar, recolorir ou baixar uma versão "parecida" da logo.**
   Só os arquivos oficiais enviados pelo movimento.
+- **Nenhuma imagem feita ou alterada por IA no site** (decisão do dono do projeto, dez/2026):
+  nem geradas, nem "melhoradas"/ampliadas por IA. Só fotos reais, como saíram da câmera
+  (cortar e reduzir pode). Infográficos e ilustrações são feitos em HTML/CSS nas cores do
+  movimento. Os exemplos visuais do documento do cliente foram feitos por IA: usar só o texto.
 - Contraste: texto branco sobre `--vermelho`/`--vermelho-escuro`; no fundo vermelho, botões
   principais são brancos com texto vermelho.
 
