@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load glossario %}
+{% load glossario layout %}
 
 {% block titulo %}Quem somos{% endblock %}
 
@@ -62,9 +62,9 @@
         <div class="valores" id="valores-na-pratica">
           <h3 class="valores__titulo">{{ blocos.valores_na_pratica.titulo|default:"Como nossos valores aparecem na prática?" }}</h3>
           <ol class="valores__lista">
-            {% for valor in blocos.valores_na_pratica.texto.splitlines %}{% if valor.strip %}
-              <li class="valor"><span class="valor__texto">{{ valor.strip|com_glossario_inline }}</span></li>
-            {% endif %}{% endfor %}
+            {% for valor in blocos.valores_na_pratica.texto|itens %}
+              <li class="valor"><span class="valor__texto">{{ valor.texto|com_glossario_inline }}</span></li>
+            {% endfor %}
           </ol>
         </div>
       {% endif %}

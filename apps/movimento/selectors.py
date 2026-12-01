@@ -1,4 +1,4 @@
-from .models import Numero, Pilar, ReferenciaPedagogica, Tochnit
+from .models import EtapaJornada, Numero, Pilar, ReferenciaPedagogica, Tochnit
 
 
 def pilares():
@@ -23,3 +23,7 @@ def numeros_de_quem_somos():
 
 def numeros_em_destaque():
     return Numero.objects.filter(destaque=True)
+
+
+def etapas_da_jornada():
+    return EtapaJornada.objects.all()

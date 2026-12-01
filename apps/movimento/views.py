@@ -47,13 +47,27 @@ def quem_somos(request):
 
 
 def processo_educativo(request):
-    textos = blocos("st_intro", "sb_intro", "sb_hagshem", "sb_tochniot", "sb_tochniot_fecho")
+    textos = blocos(
+        "jornada_pedagogica",
+        "jornada_fecho",
+        "st_intro",
+        "st_temas_intro",
+        "st_temas",
+        "st_grupos",
+        "sb_intro",
+        "sb_hagshem",
+        "sb_tochniot",
+        "sb_tochniot_fecho",
+    )
+    etapas = selectors.etapas_da_jornada()
     contexto = {
         "blocos": textos,
         "sumario": [
+            *([("jornada-pedagogica", "Jornada pedagógica")] if etapas else []),
             ("shichavot-tzeirot", "Shichavot Tzeirot"),
             ("shichavot-bogrot", "Shichavot Bogrot"),
         ],
+        "etapas": etapas,
         "tochniot": selectors.tochniot(),
     }
     return render(request, "movimento/processo_educativo.html", contexto)
