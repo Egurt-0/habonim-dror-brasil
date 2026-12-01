@@ -126,13 +126,34 @@ def kehila_hd(request):
     return render(request, "movimento/kehila_hd.html", contexto)
 
 
+# Formas de participar (página Participe): (âncora, bloco do cartão). O botão de cada cartão é
+# o bloco "<chave>_link"; sem endereço, o cartão aparece sem botão.
+FORMAS_DE_PARTICIPAR = [
+    ("conhecer", "participe_conhecer"),
+    ("casas-de-cultura", "participe_casas_cultura"),
+    ("vinho", "participe_vinho"),
+    ("contribuir", "participe_contribuir"),
+]
+
+
 def participe(request):
-    textos = blocos("kh_contribua", "kh_vinho")
+    chaves = [chave for _, chave in FORMAS_DE_PARTICIPAR]
+    textos = blocos(
+        "participe_intro",
+        "participe_formas",
+        "participe_fecho",
+        *chaves,
+        *[f"{chave}_link" for chave in chaves],
+    )
+    formas = [
+        {"ancora": ancora, "bloco": textos[chave], "link": textos[f"{chave}_link"]}
+        for ancora, chave in FORMAS_DE_PARTICIPAR
+        if textos[chave].texto
+    ]
     contexto = {
         "blocos": textos,
-        "sumario": _sumario(
-            textos,
-            [("contribua", "Contribua", "kh_contribua"), ("vinho", "Vinho Guefen", "kh_vinho")],
-        ),
+        "formas": formas,
+        "sumario": _sumario(textos, [("como-apoiar", "Como apoiar", "participe_intro")])
+        + [(forma["ancora"], forma["bloco"].titulo) for forma in formas],
     }
     return render(request, "movimento/participe.html", contexto)

@@ -10,7 +10,7 @@ PAGINAS = [
     ("movimento:processo_educativo", "Magshimim"),
     ("movimento:atividades", "Sábados de atividade"),
     ("movimento:kehila", "Nossas Kehilot"),
-    ("movimento:participe", "Vinho Guefen"),
+    ("movimento:participe", "Quero comprar vinho do Dror"),
     ("glossario:lista", "Núcleo local do movimento"),
     ("snifim:saber_mais", "Fortaleza"),
     ("contas:entrar", "Entrar"),

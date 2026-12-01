@@ -59,7 +59,7 @@ def test_enderecos_antigos_redirecionam_de_vez(client, antigo, novo):
         ("movimento:processo_educativo", ["shichavot-tzeirot", "shichavot-bogrot"]),
         ("movimento:atividades", ["sabados", "machanot-locais", "machanot-centrais", "shnat"]),
         ("movimento:kehila", ["formacao-de-lideranca", "kehilot", "casa-de-cultura"]),
-        ("movimento:participe", ["contribua", "vinho"]),
+        ("movimento:participe", ["como-apoiar", "conhecer", "casas-de-cultura", "vinho"]),
     ],
 )
 def test_menu_lateral_aponta_para_secoes_que_existem(client, nome, ancoras):

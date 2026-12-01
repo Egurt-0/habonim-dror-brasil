@@ -1,7 +1,10 @@
-{% comment %}
-Botão para fora do site, vindo de um bloco "<chave>_link": título = texto do botão,
-texto = endereço. Só aparece com endereço https:// (evita link quebrado ou "javascript:").
-Parâmetro opcional: classe_botao (ex.: botao--claro). Não usar "classe": colide com a da seção.
-{% endcomment %}{% with endereco=bloco.texto.strip %}{% if bloco.titulo and endereco|slice:":8" == "https://" %}
-<p class="botao-link"><a class="botao{% if classe_botao %} {{ classe_botao }}{% endif %}" href="{{ endereco }}" rel="noopener" target="_blank">{{ bloco.titulo }}<span class="visualmente-oculto"> (abre em outra aba)</span></a></p>
+{% load layout %}{% comment %}
+Botão vindo de um bloco "<chave>_link": título = texto do botão; texto = endereço.
+O endereço pode ser https://… (abre em outra aba) ou um e-mail (vira link de e-mail; o
+endereço também aparece escrito, para quem não tem programa de e-mail). Vazio ou inválido
+(ex.: "javascript:"), o botão some. Ver o filtro "destino" em apps/core/templatetags/layout.py.
+Parâmetros opcionais: classe_botao (ex.: botao--claro) e assunto (assunto do e-mail).
+Não usar "classe": colide com a da seção.
+{% endcomment %}{% firstof assunto "" as assunto_email %}{% with alvo=bloco.texto|destino:assunto_email %}{% if bloco.titulo and alvo %}
+<p class="botao-link"><a class="botao{% if classe_botao %} {{ classe_botao }}{% endif %}" href="{{ alvo.href }}"{% if alvo.externo %} rel="noopener" target="_blank"{% endif %}>{{ bloco.titulo }}{% if alvo.externo %}<span class="visualmente-oculto"> (abre em outra aba)</span>{% endif %}</a>{% if alvo.email %} <span class="botao-link__email">{{ alvo.email }}</span>{% endif %}</p>
 {% endif %}{% endwith %}
