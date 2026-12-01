@@ -17,8 +17,14 @@ def test_pagina_de_privacidade_mostra_as_secoes(client):
     html = client.get(reverse("core:privacidade")).content.decode()
     for chave in ["priv_dados", "priv_fotos", "priv_direitos", "priv_retencao"]:
         assert BlocoTexto.objects.get(chave=chave).titulo in html
-    assert "será publicado em breve" in html  # encarregado ainda não preenchido
     assert "Última atualização" in html
+
+
+@pytest.mark.django_db
+def test_sem_encarregado_aparece_o_aviso_provisorio(client):
+    BlocoTexto.objects.filter(chave="priv_encarregado").update(texto="")
+    html = client.get(reverse("core:privacidade")).content.decode()
+    assert "será publicado em breve" in html
 
 
 @pytest.mark.django_db

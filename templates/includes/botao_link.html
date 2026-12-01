@@ -6,5 +6,5 @@ endereço também aparece escrito, para quem não tem programa de e-mail). Vazio
 Parâmetros opcionais: classe_botao (ex.: botao--claro) e assunto (assunto do e-mail).
 Não usar "classe": colide com a da seção.
 {% endcomment %}{% firstof assunto "" as assunto_email %}{% with alvo=bloco.texto|destino:assunto_email %}{% if bloco.titulo and alvo %}
-<p class="botao-link"><a class="botao{% if classe_botao %} {{ classe_botao }}{% endif %}" href="{{ alvo.href }}"{% if alvo.externo %} rel="noopener" target="_blank"{% endif %}>{{ bloco.titulo }}{% if alvo.externo %}<span class="visualmente-oculto"> (abre em outra aba)</span>{% endif %}</a>{% if alvo.email %} <span class="botao-link__email">{{ alvo.email }}</span>{% endif %}</p>
+<p class="botao-link"><a class="botao{% if classe_botao %} {{ classe_botao }}{% endif %}" href="{{ alvo.href }}"{% if alvo.externo %} rel="noopener" target="_blank"{% endif %}>{{ bloco.titulo|hifen_sem_quebra }}{% if alvo.externo %}<span class="visualmente-oculto"> (abre em outra aba)</span>{% endif %}</a>{% if alvo.email %} <span class="botao-link__email">{{ alvo.email }}</span>{% endif %}</p>
 {% endif %}{% endwith %}

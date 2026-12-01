@@ -71,8 +71,10 @@ Já feito:
 - [x] Prazo de 90 dias para registros de login + comando de limpeza.
 
 A fazer, por fase:
-- [ ] **Antes de produção:** nomear o **encarregado (DPO)** e preencher o bloco
-      `priv_encarregado` (e-mail de contato); informar o CNPJ do movimento como controlador;
+- [x] Contato do encarregado (`priv_encarregado`: presidencia@cchd.org.br) e CNPJ do
+      controlador (67.084.654/0001-11, em `priv_intro`), enviados pelo cliente em dez/2026.
+- [ ] **Antes de produção:** publicar também o **nome** do encarregado (a LGPD, art. 41, pede
+      identidade e contato; hoje só há o e-mail);
       agendar o `limpar_dados_pessoais` no cron; guardar fora do site os termos de
       autorização de imagem assinados pelos responsáveis.
 - [x] **Fase 3 (contas):** aceite da política e declaração de maioridade no cadastro
@@ -381,7 +383,7 @@ Na máquina de desenvolvimento atual, o Postgres 18 roda na porta **5433** (o 16
 - **Revisão do cliente (dez/2026)**: Google Doc "Revisão do site", com novo esqueleto (Quem somos,
   Processo educativo, Atividades, Snifim, Kehilá HD, Participe). Ordem combinada, um pull
   request por item: 1) Início e rodapé ✔; 2) novo esqueleto + redirecionamento das URLs
-  antigas ✔; 3) Quem somos ✔; 4) Processo educativo ✔; 5) Atividades ✔; 6) Kehilá HD ✔; 7) Participe ✔ (faltam os e-mails, no painel);
+  antigas ✔; 3) Quem somos ✔; 4) Processo educativo ✔; 5) Atividades ✔; 6) Kehilá HD ✔; 7) Participe ✔;
   8) Quero saber mais ✔; 9) fotos e infográficos (em HTML/CSS, não imagem).
 - **Entrada**: `apps/contas/services.py` guarda na sessão a escolha "continuar sem login";
   `ja_escolheu_entrada` fica disponível em todo template via `apps.core.context_processors.site`.
@@ -487,10 +489,9 @@ principalmente via **bolsas**. O objetivo é que nenhum jovem deixe de ir a uma 
 Shnat por questão financeira.
 
 ### Pendências de conteúdo (usar placeholder até chegar)
-- **E-mails da página Participe** (pedidos ao cliente em dez/2026): Casa de Cultura Nacional →
-  bloco `participe_casas_cultura_link`; guizbar artzit → `participe_vinho_link` e
-  `participe_contribuir_link`. Preencher no painel (texto = só o e-mail); o botão aparece sozinho.
-- Grafia do programa dos temas das Tzeirot: "Emshechiut" ou "Hemshechiut"? (a confirmar)
+- ~~E-mails da página Participe~~: guizbar artzit = guizbarhdbr@gmail.com (vinho e doações);
+  Casa de Cultura Nacional = link do site (não tem e-mail). Migration `core/0018`.
+- ~~Grafia do programa dos temas~~: **Emshechiut** (confirmada pelo cliente).
 - ~~Instagram da conta nacional~~: @habonim_dror_brasil (bloco `instagram_nacional`); aparece no
   rodapé, nas machanot centrais e em primeiro no Quero saber mais
 - História, fotos e foto da Bagrut de cada snif

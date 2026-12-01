@@ -87,3 +87,9 @@ def destino(endereco, assunto=""):
             href += f"?subject={quote(str(assunto))}"
         return {"href": href, "externo": False, "email": endereco}
     return None
+
+
+@register.filter
+def hifen_sem_quebra(texto):
+    """Troca o hífen comum pelo que não quebra linha: "e-mail" não vira "e-" / "mail" num botão."""
+    return (texto or "").replace("-", "\u2011")
