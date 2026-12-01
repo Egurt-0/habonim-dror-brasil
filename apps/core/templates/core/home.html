@@ -28,25 +28,10 @@
     <h1 class="hero__titulo">{{ blocos.home_hero.titulo }}</h1>
     <p class="hero__sub">{{ blocos.home_hero.texto|com_glossario_inline }}</p>
 
-    {% if ja_escolheu_entrada %}
-      <div class="hero__acoes">
-        <a class="botao botao--grande" href="#topicos">Saiba mais</a>
-        <a class="botao botao--grande botao--claro" href="{% url 'snifim:saber_mais' %}">Encontre seu snif</a>
-      </div>
-    {% else %}
-      <div class="entrada" role="group" aria-labelledby="entrada-titulo">
-        <p id="entrada-titulo" class="entrada__titulo">Como você quer entrar?</p>
-        <div class="entrada__opcoes">
-          <a class="botao botao--grande" href="{% url 'contas:entrar' %}?next={{ request.path|urlencode }}">Entrar com minha conta</a>
-          <form method="post" action="{% url 'contas:sem_login' %}">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="{{ request.path }}">
-            <button type="submit" class="botao botao--grande botao--claro">Continuar sem login</button>
-          </form>
-        </div>
-        <p class="entrada__nota">Todo o conteúdo do site é aberto. A conta serve para recursos como acompanhar suas doações.</p>
-      </div>
-    {% endif %}
+    <div class="hero__acoes">
+      <a class="botao botao--grande" href="#topicos">Saiba mais</a>
+      <a class="botao botao--grande botao--claro" href="{% url 'snifim:saber_mais' %}">Encontre seu snif</a>
+    </div>
   </div>
 
   <a class="hero__rolar" href="#por-que" aria-label="Rolar para o conteúdo"></a>
@@ -54,7 +39,7 @@
 
 <section class="argumentos" id="por-que">
   <div class="container">
-    <p class="sobretitulo">Por que o Habonim Dror importa</p>
+    <p class="sobretitulo">Nosso diferencial</p>
     <ol class="argumentos__lista">
       {% for bloco in argumentos %}
         <li class="argumento">

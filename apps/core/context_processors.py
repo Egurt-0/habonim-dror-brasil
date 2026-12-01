@@ -50,10 +50,13 @@ def menu(request):
 
 
 def site(request):
+    textos = blocos("slogan", "instagram_nacional")
     return {
         "menu": menu(request),
         "ja_escolheu_entrada": ja_escolheu_entrada(request),
-        "slogan": blocos("slogan")["slogan"].titulo or com_anos(SLOGAN_PADRAO),
+        "slogan": textos["slogan"].titulo or com_anos(SLOGAN_PADRAO),
+        # Bloco "instagram_nacional": só o usuário, sem @. Vazio, o link some do rodapé.
+        "instagram_nacional": textos["instagram_nacional"].titulo.strip().lstrip("@"),
         "anos_de_movimento": anos_de_movimento(),
         "logos": logos(),
         # Imagem dos links compartilhados (WhatsApp, Instagram…): static/img/compartilhar.jpg,

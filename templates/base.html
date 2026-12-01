@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% guardar as titulo_pagina %}{% block titulo %}{% endblock %}{% block titulo_sufixo %} · Habonim Dror Brasil{% endblock %}{% endguardar %}
-  {% guardar as descricao_pagina %}{% block descricao %}Habonim Dror Brasil: uma rede nacional de educação judaica não formal, com {{ anos_de_movimento }} anos de história no Brasil.{% endblock %}{% endguardar %}
+  {% guardar as descricao_pagina %}{% block descricao %}Habonim Dror Brasil: movimento juvenil judaico que, desde 1945, forma crianças e jovens por meio da educação não formal e da vivência coletiva, de Norte a Sul do Brasil.{% endblock %}{% endguardar %}
   {% guardar as imagem_pagina %}{% block imagem_compartilhar %}{% if imagem_compartilhar %}{% static imagem_compartilhar %}{% endif %}{% endblock %}{% endguardar %}
   <title>{{ titulo_pagina }}</title>
   <meta name="description" content="{{ descricao_pagina }}">
@@ -77,8 +77,6 @@
               {% csrf_token %}
               <button type="submit" class="botao botao--fantasma">Sair</button>
             </form>
-          {% else %}
-            <a class="botao botao--fantasma" href="{% url 'contas:entrar' %}?next={{ request.path|urlencode }}">Entrar</a>
           {% endif %}
           <a class="botao" href="{% url 'snifim:saber_mais' %}">Quero saber mais</a>
         </div>
@@ -109,9 +107,12 @@
           {% for item in menu %}{% if item.filhos %}{% for filho in item.filhos %}<li><a href="{{ filho.url }}">{{ item.rotulo }} {{ filho.rotulo }}</a></li>{% endfor %}{% else %}<li><a href="{{ item.url }}">{{ item.rotulo }}</a></li>{% endif %}{% endfor %}
           <li><a href="{% url 'snifim:saber_mais' %}">Quero saber mais</a></li>
           <li><a href="{% url 'core:privacidade' %}">Privacidade</a></li>
+          {% if instagram_nacional %}<li><a href="https://www.instagram.com/{{ instagram_nacional }}/" rel="noopener" target="_blank">Instagram @{{ instagram_nacional }}</a></li>{% endif %}
+          {% if not user.is_authenticated %}<li><a href="{% url 'contas:entrar' %}?next={{ request.path|urlencode }}">Entrar</a></li>{% endif %}
         </ul>
       </nav>
     </div>
+    <p class="container rodape__credito">Site desenvolvido e doado por Dudu e Roby.</p>
   </footer>
 </body>
 </html>
