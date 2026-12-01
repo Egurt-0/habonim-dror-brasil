@@ -152,20 +152,24 @@ function brilhoNoChao(raio = 5) {
 async function logoExtrudada(url, { largura = 1.3, profundidade = 0.12 } = {}) {
   const dados = await new SVGLoader().loadAsync(url);
   const formas = dados.paths.flatMap((p) => SVGLoader.createShapes(p));
+  // Chanfro fino: as espigas da logo são estreitas e um chanfro largo as deforma.
   const geo = new THREE.ExtrudeGeometry(formas, {
     depth: profundidade * 100,
     bevelEnabled: true,
-    bevelThickness: 4,
-    bevelSize: 2.2,
-    bevelSegments: 3,
-    curveSegments: 24,
+    bevelThickness: 1.6,
+    bevelSize: 0.7,
+    bevelOffset: 0,
+    bevelSegments: 4,
+    curveSegments: 48,
   });
   geo.center();
+  // O SVG tem o y para baixo. Girar 180° no X desvira sem espelhar (espelhar inverte as faces
+  // e a luz passa a cair "por dentro", que deixava a logo com aparência suja).
+  geo.rotateX(Math.PI);
   geo.computeBoundingBox();
   const caixa = geo.boundingBox;
   const escala = largura / (caixa.max.x - caixa.min.x);
-  geo.scale(escala, -escala, escala); // SVG tem o y para baixo
-  geo.computeVertexNormals();
+  geo.scale(escala, escala, escala);
   const malha = new THREE.Mesh(
     geo,
     new THREE.MeshStandardMaterial({ color: 0xf2eded, emissive: 0xffffff, emissiveIntensity: 0.06, roughness: 0.35, metalness: 0.45 }),
@@ -260,11 +264,16 @@ async function montarCapa(capa) {
   if (urlLogo) {
     try {
       const estrela = await logoExtrudada(urlLogo, { largura: 1.3, profundidade: 0.14 });
+      // Deitada com a FACE DA FRENTE para cima (a de trás mostraria a logo espelhada).
       estrela.rotation.x = -Math.PI / 2;
-      estrela.rotation.z = Math.PI / 4; // alinhada à diagonal da peça, como na referência
-      estrela.position.y = 0.6;
-      centro.add(estrela);
-      centro.userData.estrela = estrela;
+      // O "para cima" da logo vira o "para cima" da tela: na câmera isométrica isso é girar
+      // 45° em torno do eixo vertical.
+      const giro = new THREE.Group();
+      giro.rotation.y = Math.PI / 4;
+      giro.position.y = 0.6;
+      giro.add(estrela);
+      centro.add(giro);
+      centro.userData.estrela = giro;
     } catch (erro) {
       console.warn("Logo 3D não carregou:", erro);
     }
@@ -282,7 +291,7 @@ async function montarCapa(capa) {
   ];
   caixas.forEach(({ nome, x, z }, i) => {
     const g = new THREE.Group();
-    g.position.set(x, 1.25, z);
+    g.position.set(x, 0.95, z);
     const lx = 0.84, lz = 1.2;
     // cinco "gavetas" empilhadas: a lateral fica com as frestas da referência
     for (let k = 0; k < 5; k++) {
@@ -299,7 +308,7 @@ async function montarCapa(capa) {
       porta.position.set(-lx / 2 + 0.12, 0.45, lz / 2 - 0.14 - p * 0.2);
       g.add(porta);
     });
-    quedas(g, lx, lz, 1.25);
+    quedas(g, lx, lz, 0.95);
     g.userData.href = links[nome];
     clicaveis.push(g);
     adicionar(g, 0.15 + i * 0.1);
@@ -377,7 +386,10 @@ async function montarCapa(capa) {
   });
 
   // ---------- render, tamanho e enquadramento ----------
-  const composer = new EffectComposer(renderer);
+  // O pós-processamento (bloom) desliga o antisserrilhado do WebGL: o alvo de render com
+  // "samples" (MSAA) devolve as bordas lisas.
+  const alvo = new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType });
+  const composer = new EffectComposer(renderer, alvo);
   composer.addPass(new RenderPass(cena, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.32, 0.45, 0.9);
   composer.addPass(bloom);
@@ -387,17 +399,18 @@ async function montarCapa(capa) {
     const w = cenaCss.clientWidth || capa.clientWidth;
     const h = cenaCss.clientHeight || capa.clientHeight;
     renderer.setSize(w, h, false);
+    composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(w, h);
     const largo = window.innerWidth > 1000;
     // "Altura" do mundo que cabe na tela; menor = mais zoom.
-    const alturaMundo = largo ? 7.6 : 8.8;
+    const alturaMundo = largo ? 6.2 : 8.0;
     const aspecto = w / h;
     camera.left = (-alturaMundo * aspecto) / 2;
     camera.right = (alturaMundo * aspecto) / 2;
     camera.top = alturaMundo / 2;
     camera.bottom = -alturaMundo / 2;
     // Como a referência: no computador a cena fica centralizada na metade direita.
-    if (largo) camera.setViewOffset(w, h, -w * 0.17, -h * 0.13, w, h);
+    if (largo) camera.setViewOffset(w, h, -w * 0.19, -h * 0.13, w, h);
     else camera.clearViewOffset();
     camera.updateProjectionMatrix();
   };
@@ -496,7 +509,7 @@ async function montarCapa(capa) {
       // Respiro: as caixas flutuam de leve; arcos giram; a estrela gira devagar.
       clicaveis.slice(1, 4).forEach((g, i) => { g.position.y += Math.sin(t * 1.2 + i) * 0.03; });
       arcos.forEach((a, i) => { a.rotation.z = -t * (2.4 + i * 0.4); });
-      if (centro.userData.estrela) centro.userData.estrela.rotation.z = Math.PI / 4 + Math.sin(t * 0.5) * 0.12;
+      if (centro.userData.estrela) centro.userData.estrela.rotation.y = Math.PI / 4 + Math.sin(t * 0.5) * 0.12;
       mundo.rotation.y = THREE.MathUtils.lerp(mundo.rotation.y, alvoMundo.ry, 0.05);
       mundo.rotation.x = THREE.MathUtils.lerp(mundo.rotation.x, alvoMundo.rx, 0.05);
     }
@@ -528,7 +541,7 @@ async function montarMarca(conteiner) {
   const url = conteiner.dataset.logoVetor;
   const tamanho = conteiner.clientWidth || 72;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2) * 1.5);
+  renderer.setPixelRatio(Math.max(window.devicePixelRatio, 1) * 4); // canvas pequeno: 4x sai nítido
   renderer.setSize(tamanho, tamanho, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
