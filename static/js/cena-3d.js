@@ -283,6 +283,7 @@ async function montarCapa(capa) {
   renderer.toneMappingExposure = 1.05;
   anisotropia = renderer.capabilities.getMaxAnisotropy();
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false; // recalculadas só quando algo se move (ver "ritmo")
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.className = "x3d-webgl__canvas";
   renderer.domElement.setAttribute("aria-hidden", "true");
@@ -399,7 +400,8 @@ async function montarCapa(capa) {
       g.add(gaveta);
     }
     const etiqueta =
-      texto3d(nome.replace(" ", "\n"), lz * 0.62, lx * 0.5) ||
+      // Uma palavra: limita pela altura; duas linhas ("Processo educativo"): usa mais espaço.
+      texto3d(nome.replace(" ", "\n"), lz * 0.78, nome.includes(" ") ? lx * 0.66 : lx * 0.4) ||
       rotulo(nome.replace(" ", "\n"), lz * 0.86, lx * 0.6, { tamanho: nome.length > 10 ? 70 : 92 });
     etiqueta.position.y = 0.4 + 0.046;
     g.add(etiqueta);
@@ -460,7 +462,7 @@ async function montarCapa(capa) {
     pilula.castShadow = pilula.receiveShadow = true;
     const g = new THREE.Group();
     g.add(pilula, contorno(geo, 0xffffff, 0.5));
-    const etiqueta = texto3d(texto, 0.95, 0.15, { cor: 0xb8aeaf, espessura: 0.025 }) || rotulo(texto, 1.15, 0.3, { tamanho: 90, cor: "#b8aeaf" });
+    const etiqueta = texto3d(texto, 1.12, 0.21, { cor: 0xd8d0d0, espessura: 0.025 }) || rotulo(texto, 1.15, 0.3, { tamanho: 90, cor: "#b8aeaf" });
     etiqueta.position.y = 0.002;
     g.add(etiqueta);
     g.position.set(3.05 - 0.62 * i, 0.2, -0.1 - 0.72 * i);
@@ -638,7 +640,46 @@ async function montarCapa(capa) {
       camera.updateProjectionMatrix();
     }
 
+    // Sombras: durante a entrada, no hover/clique e a cada 4 quadros (as caixas flutuam devagar).
+    contadorQuadros++;
+    if (desdeInicio < 2.2 || sobre || indo || contadorQuadros % 4 === 0) renderer.shadowMap.needsUpdate = true;
     composer.render();
+  };
+  let contadorQuadros = 0;
+
+  // ---------- ritmo e qualidade adaptativa (para não pesar no computador) ----------
+  // 30 quadros/s com o mouse na cena; 10 quando ninguém mexe há 6 s; 60 só durante o zoom do
+  // clique. Nos primeiros quadros mede o intervalo real: se a máquina não passa de ~40 quadros/s,
+  // desliga o brilho (bloom) e a resolução extra.
+  let ultimoQuadro = 0;
+  let ultimoMovimento = performance.now();
+  renderer.domElement.addEventListener("pointermove", () => { ultimoMovimento = performance.now(); });
+  const intervalos = [];
+  let ultimoRaf = 0;
+  let qualidadeMedida = semMovimento;
+  const reduzirQualidade = () => {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
+    bloom.enabled = false;
+    enquadrar();
+  };
+  const ritmo = (agora) => {
+    if (!qualidadeMedida) {
+      if (ultimoRaf) intervalos.push(agora - ultimoRaf);
+      ultimoRaf = agora;
+      if (intervalos.length >= 40) {
+        qualidadeMedida = true;
+        const mediana = [...intervalos].sort((a, b) => a - b)[20];
+        if (mediana > 25) reduzirQualidade();
+        window.__x3dQualidade = { medianaMs: Math.round(mediana), reduzida: mediana > 25 };
+      }
+      quadro();
+      return;
+    }
+    const ocioso = agora - ultimoMovimento > 6000;
+    const fps = indo ? 60 : ocioso ? 10 : 30;
+    if (agora - ultimoQuadro < 1000 / fps - 2) return;
+    ultimoQuadro = agora;
+    quadro();
   };
 
   // Extensão da cena vista pela câmera (só as peças; chão, grade e brilho ficam de fora).
@@ -677,9 +718,9 @@ async function montarCapa(capa) {
   window.__x3dPronto = performance.now();
   capa.classList.add("x3d-webgl");
   window.addEventListener("resize", () => { enquadrar(); });
-  renderer.setAnimationLoop(quadro);
+  renderer.setAnimationLoop(ritmo);
   document.addEventListener("visibilitychange", () => {
-    renderer.setAnimationLoop(document.hidden ? null : quadro);
+    renderer.setAnimationLoop(document.hidden ? null : ritmo);
   });
 }
 
@@ -689,7 +730,7 @@ async function montarMarca(conteiner) {
   const url = conteiner.dataset.logoVetor;
   const tamanho = conteiner.clientWidth || 72;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.max(window.devicePixelRatio, 1) * 4); // canvas pequeno: 4x sai nítido
+  renderer.setPixelRatio(Math.max(window.devicePixelRatio, 1) * 3); // canvas pequeno: 3x sai nítido
   renderer.setSize(tamanho, tamanho, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -721,7 +762,16 @@ async function montarMarca(conteiner) {
   desenhar();
   conteiner.replaceChildren(renderer.domElement);
   conteiner.classList.add("x3d-marca3d__logo--webgl");
-  renderer.setAnimationLoop(desenhar);
+  let ultimo = 0;
+  renderer.setAnimationLoop((agora) => {
+    if (agora - ultimo < 1000 / 30 - 2) return; // 30 quadros/s bastam para um giro lento
+    ultimo = agora;
+    desenhar();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) renderer.setAnimationLoop(null);
+    else renderer.setAnimationLoop((agora) => { if (agora - ultimo >= 1000 / 30 - 2) { ultimo = agora; desenhar(); } });
+  });
 }
 
 // ---------- início ----------

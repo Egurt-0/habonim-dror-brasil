@@ -49,6 +49,10 @@ sem decisão explícita dele. O site oficial continua na `main`, intacto.
     Em produção, o WhiteNoise comprime a Three.js (~4x menor que no servidor de testes).
   - **Letras em 3D** (rodada 9): os nomes das peças e os números das pílulas são texto
     extrudado (fonte Noto Sans Bold, OFL, só as letras usadas: `noto-sans-bold.typeface.json`).
+  - **Leve para notebook** (rodada 10): 30 quadros/s com o mouse na cena, 10 quando ninguém
+    mexe há 6 s, 60 só durante o zoom do clique; sombras recalculadas só quando algo se move;
+    nos primeiros quadros a cena mede a máquina e, se ela não passa de ~40 quadros/s, desliga
+    o brilho e a resolução extra (`window.__x3dQualidade` mostra a decisão).
   - **Enquadramento automático**: a cena é medida peça por peça e encaixada, com o maior zoom
     que couber, na área livre à direita do texto (entre o menu e o rodapé). Preenche o lado
     direito em qualquer tamanho de tela.
