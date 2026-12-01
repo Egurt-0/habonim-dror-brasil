@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load glossario %}
 
 {% block titulo %}Participe{% endblock %}
 
@@ -9,8 +10,29 @@
   {% include "includes/sumario.html" with itens=sumario %}
 
   <div class="pagina__corpo">
-    {% include "includes/secao.html" with bloco=blocos.kh_contribua classe="secao--destaque" id="contribua" %}
-    {% include "includes/secao.html" with bloco=blocos.kh_vinho id="vinho" %}
+    {% include "includes/secao.html" with bloco=blocos.participe_intro id="como-apoiar" %}
+
+    {% if formas %}
+      <section class="secao">
+        {% if blocos.participe_formas.texto %}<p class="formas__intro">{{ blocos.participe_formas.texto }}</p>{% endif %}
+        <ul class="formas">
+          {% for forma in formas %}
+            <li class="forma" id="{{ forma.ancora }}">
+              <h2 class="forma__titulo">{{ forma.bloco.titulo }}</h2>
+              <div class="texto">{{ forma.bloco.texto|com_glossario }}</div>
+              {% include "includes/botao_link.html" with bloco=forma.link assunto=forma.bloco.titulo %}
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    {% if blocos.participe_fecho.texto %}
+      <section class="secao secao--destaque">
+        {% if blocos.participe_fecho.titulo %}<h2>{{ blocos.participe_fecho.titulo }}</h2>{% endif %}
+        <div class="texto">{{ blocos.participe_fecho.texto|com_glossario }}</div>
+      </section>
+    {% endif %}
 
     {% url 'snifim:saber_mais' as url_proximo %}
     {% include "includes/proximo.html" with texto="Quer conhecer de perto?" rotulo="Encontre seu snif" url=url_proximo %}

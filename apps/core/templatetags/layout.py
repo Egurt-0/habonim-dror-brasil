@@ -1,3 +1,6 @@
+import re
+from urllib.parse import quote
+
 from django import template
 from django.conf import settings
 from django.utils.safestring import mark_safe
@@ -60,3 +63,27 @@ def itens(texto):
         else:
             resultado.append({"titulo": "", "texto": linha})
     return resultado
+
+
+_EMAIL = re.compile(r"^[^@\s:/?#]+@[^@\s:/?#]+\.[^@\s:/?#]+$")
+
+
+@register.filter
+def destino(endereco, assunto=""):
+    """Endereço de botão digitado no painel → {"href", "externo", "email"} ou None.
+
+    - "https://…" vira link para fora (abre em outra aba);
+    - "pessoa@dominio.org" vira link de e-mail (com o assunto, se houver);
+    - vazio ou qualquer outra coisa ("javascript:", "http://") → None, e o botão some.
+    """
+    endereco = (endereco or "").strip()
+    if endereco.lower().startswith("mailto:"):  # quem cola "mailto:pessoa@..." também funciona
+        endereco = endereco[len("mailto:") :]
+    if endereco.startswith("https://"):
+        return {"href": endereco, "externo": True, "email": ""}
+    if _EMAIL.match(endereco):
+        href = f"mailto:{endereco}"
+        if assunto:
+            href += f"?subject={quote(str(assunto))}"
+        return {"href": href, "externo": False, "email": endereco}
+    return None

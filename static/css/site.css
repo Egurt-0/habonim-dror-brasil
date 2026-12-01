@@ -437,6 +437,17 @@ details[open] summary { margin-bottom: 1rem; }
 .secao--destaque .botao { background: var(--branco); border-color: var(--branco); color: var(--vermelho); }
 .secao--destaque .botao:hover { background: transparent; color: var(--branco); }
 
+.botao-link__email { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--texto-suave); word-break: break-all; }
+.secao--destaque .botao-link__email { color: var(--branco); }
+
+/* Formas de participar (página Participe): cartões 2×2 com borda vermelha em cima. */
+.formas__intro { font-size: 1.15rem; font-weight: 700; margin: 0 0 1.25rem; }
+.formas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+.forma { display: flex; flex-direction: column; padding: 1.5rem; border: 1px solid var(--borda); border-top: 4px solid var(--vermelho); scroll-margin-top: calc(var(--altura-topo) + 1rem); }
+.forma__titulo { margin: 0 0 0.75rem; font-size: 1.2rem; text-transform: uppercase; }
+.forma .texto { flex: 1; }
+.forma .texto p:last-child { margin-bottom: 0; }
+
 /* "Como participar?" no fim das machanot (Atividades): quadro claro com botão. */
 .participar { margin: 1.5rem 0 0; padding: 1.25rem 1.5rem; background: var(--vermelho-claro); border-left: 4px solid var(--vermelho); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
 .participar__titulo { flex-basis: 100%; margin: 0; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; color: var(--vermelho-escuro); }

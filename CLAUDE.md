@@ -23,8 +23,8 @@ o que existe.
 
 - **Acesso anônimo e logado**: todo o conteúdo institucional é público. O login é opcional e
   existe para recursos como histórico de doações e aparecer no ranking.
-- **Sem loja.** O site não vende nada (nem o Vinho Guefen, que aparece só como informação, com
-  o contato do snif).
+- **Sem loja.** O site não vende nada. O vinho do Dror aparece na página Participe com um botão
+  de e-mail para o guizbar artzit (o pedido é feito por e-mail, fora do site).
 - **Área de doações** com **ranking de doadores** e **opção de doação anônima sempre disponível**.
   **Adiada (dez/2026):** por enquanto, a página Participe direciona contribuições por e-mail
   ao guizbar. Doação online fica para o fim do projeto, se o cliente quiser.
@@ -367,7 +367,9 @@ Na máquina de desenvolvimento atual, o Postgres 18 roda na porta **5433** (o 16
   (botão para Quero saber mais) e `sb_machanot_centrais_participar` (botão para o Instagram
   nacional; sem Instagram preenchido, fica sem botão).
 - **Botão para fora do site** (`includes/botao_link.html`): bloco `<chave>_link` com título =
-  texto do botão e texto = endereço. Só aparece com `https://`. Em `secao.html`, passe
+  texto do botão e texto = endereço: `https://…` (abre em outra aba) ou **um e-mail puro**
+  (vira link de e-mail com o assunto do cartão, e o endereço aparece escrito). Qualquer outra
+  coisa, ou vazio, esconde o botão (filtro `destino` em `layout.py`). Em `secao.html`, passe
   `link=blocos.<chave>_link` para o botão ficar dentro da seção (sobre fundo vermelho vira
   branco). Usado na Kehilá HD: Casa de Cultura Nacional, Dror Ontem e Hoje e Censo.
   **Atenção:** variável de `{% include %}` vaza para includes aninhados; por isso o botão usa
@@ -379,7 +381,7 @@ Na máquina de desenvolvimento atual, o Postgres 18 roda na porta **5433** (o 16
 - **Revisão do cliente (dez/2026)**: Google Doc "Revisão do site", com novo esqueleto (Quem somos,
   Processo educativo, Atividades, Snifim, Kehilá HD, Participe). Ordem combinada, um pull
   request por item: 1) Início e rodapé ✔; 2) novo esqueleto + redirecionamento das URLs
-  antigas ✔; 3) Quem somos ✔; 4) Processo educativo ✔; 5) Atividades ✔; 6) Kehilá HD ✔; 7) Participe;
+  antigas ✔; 3) Quem somos ✔; 4) Processo educativo ✔; 5) Atividades ✔; 6) Kehilá HD ✔; 7) Participe ✔ (faltam os e-mails, no painel);
   8) Quero saber mais ✔; 9) fotos e infográficos (em HTML/CSS, não imagem).
 - **Entrada**: `apps/contas/services.py` guarda na sessão a escolha "continuar sem login";
   `ja_escolheu_entrada` fica disponível em todo template via `apps.core.context_processors.site`.
@@ -485,6 +487,10 @@ principalmente via **bolsas**. O objetivo é que nenhum jovem deixe de ir a uma 
 Shnat por questão financeira.
 
 ### Pendências de conteúdo (usar placeholder até chegar)
+- **E-mails da página Participe** (pedidos ao cliente em dez/2026): Casa de Cultura Nacional →
+  bloco `participe_casas_cultura_link`; guizbar artzit → `participe_vinho_link` e
+  `participe_contribuir_link`. Preencher no painel (texto = só o e-mail); o botão aparece sozinho.
+- Grafia do programa dos temas das Tzeirot: "Emshechiut" ou "Hemshechiut"? (a confirmar)
 - ~~Instagram da conta nacional~~: @habonim_dror_brasil (bloco `instagram_nacional`); aparece no
   rodapé, nas machanot centrais e em primeiro no Quero saber mais
 - História, fotos e foto da Bagrut de cada snif
