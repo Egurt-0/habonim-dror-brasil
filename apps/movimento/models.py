@@ -57,10 +57,13 @@ class Tochnit(Ordenavel):
 class Numero(Ordenavel):
     """Número do movimento exibido no site (ex.: 'Cerca de 400' chaverim por semana)."""
 
-    valor = models.CharField("valor", max_length=20, help_text="Ex.: 400, +15, 80")
+    valor = models.CharField(
+        "valor", max_length=20, help_text="Ex.: 400, +15. {anos} vira a idade do movimento."
+    )
     prefixo = models.CharField("prefixo", max_length=30, blank=True, help_text="Ex.: Cerca de")
     rotulo = models.CharField("rótulo", max_length=160)
     destaque = models.BooleanField("aparece na home", default=True)
+    em_quem_somos = models.BooleanField("aparece em Quem somos", default=True)
 
     class Meta(Ordenavel.Meta):
         verbose_name = "número"

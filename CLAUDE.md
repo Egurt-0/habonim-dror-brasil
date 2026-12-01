@@ -104,10 +104,10 @@ A fazer, por fase:
   - `semel-circulo.png`: ícone da aba
 - **Nunca desenhar, recriar, recortar, recolorir ou baixar uma versão "parecida" da logo.**
   Só os arquivos oficiais enviados pelo movimento.
-- **Nenhuma imagem feita ou alterada por IA no site** (decisão do dono do projeto, dez/2026):
-  nem geradas, nem "melhoradas"/ampliadas por IA. Só fotos reais, como saíram da câmera
-  (cortar e reduzir pode). Infográficos e ilustrações são feitos em HTML/CSS nas cores do
-  movimento. Os exemplos visuais do documento do cliente foram feitos por IA: usar só o texto.
+- **Imagens feitas ou alteradas por IA: por enquanto, nenhuma** (dez/2026). Não é proibição
+  definitiva: o cliente ainda pode querer. Até o dono do projeto decidir, só fotos reais (cortar
+  e reduzir pode) e infográficos em HTML/CSS nas cores do movimento. Nunca subir imagem de IA
+  sem ele pedir. Os exemplos visuais do documento do cliente foram feitos por IA: usar o texto.
 - Contraste: texto branco sobre `--vermelho`/`--vermelho-escuro`; no fundo vermelho, botões
   principais são brancos com texto vermelho.
 
@@ -349,6 +349,11 @@ Na máquina de desenvolvimento atual, o Postgres 18 roda na porta **5433** (o 16
   tópicos), use o marcador `{anos}`; em template, `{{ anos_de_movimento }}` ou o filtro
   `{{ texto|com_anos }}`. Cálculo em `apps/core/movimento.py` (ano atual − 1945).
   Vale também para o `valor` dos números do movimento (o de "anos de história" é `{anos}`).
+- **Números do movimento** (`movimento.Numero`): `destaque` = aparece na Início;
+  `em_quem_somos` = aparece em "Dror no Brasil" (Quem somos). Os dois editáveis na lista do admin.
+- **Listas editáveis num bloco só**: o bloco `valores_na_pratica` (fim de Quem somos › Ideologia)
+  tem **um item por linha** e vira o infográfico de cartões numerados (`.valores`, só CSS).
+  Mesmo padrão serve para outras listas curtas que o cliente queira editar.
 - **Conteúdo inicial** está nas migrations `000X_conteudo_inicial.py` de cada app. Elas só criam
   o que não existe (`get_or_create`), então nunca sobrescrevem edições feitas no admin.
 - **Mudança de texto pedida pelo cliente** vai numa migration de dados que **só troca o texto
@@ -356,7 +361,7 @@ Na máquina de desenvolvimento atual, o Postgres 18 roda na porta **5433** (o 16
 - **Revisão do cliente (dez/2026)**: Google Doc "Revisão do site", com novo esqueleto (Quem somos,
   Processo educativo, Atividades, Snifim, Kehilá HD, Participe). Ordem combinada, um pull
   request por item: 1) Início e rodapé ✔; 2) novo esqueleto + redirecionamento das URLs
-  antigas ✔; 3) Quem somos; 4) Processo educativo; 5) Atividades; 6) Kehilá HD; 7) Participe;
+  antigas ✔; 3) Quem somos ✔; 4) Processo educativo; 5) Atividades; 6) Kehilá HD; 7) Participe;
   8) Quero saber mais; 9) fotos e infográficos (em HTML/CSS, não imagem).
 - **Entrada**: `apps/contas/services.py` guarda na sessão a escolha "continuar sem login";
   `ja_escolheu_entrada` fica disponível em todo template via `apps.core.context_processors.site`.

@@ -322,6 +322,19 @@ a:hover { color: var(--vermelho-escuro); }
 .texto p { margin: 0 0 1.1rem; }
 .texto.destaque { border-left: 3px solid var(--vermelho); padding-left: 1.25rem; margin-top: 2rem; font-size: 1.15rem; font-weight: 500; }
 
+/* "Como nossos valores aparecem na prática?" (Quem somos › Ideologia): faixa vermelha com
+   cartões brancos numerados. Feito em CSS, sem imagem. */
+.valores { margin: 3rem 0 1rem; padding: 2rem; background: var(--vermelho); color: var(--branco); --foco: var(--branco); }
+.valores__titulo { color: var(--branco); margin: 0 0 1.5rem; font-size: 1.4rem; text-transform: uppercase; }
+/* 3 por linha (grade de 6 colunas, 2 cada); a última linha incompleta estica para não deixar buraco. */
+.valores__lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; counter-reset: valor; }
+.valor { grid-column: span 2; }
+.valor:nth-child(3n+1):nth-last-child(2), .valor:nth-child(3n+1):nth-last-child(2) + .valor { grid-column: span 3; }
+.valor:nth-child(3n+1):last-child { grid-column: span 6; }
+.valor { counter-increment: valor; background: var(--branco); color: var(--texto); padding: 1.25rem 1.1rem 1.4rem; display: flex; flex-direction: column; gap: 0.75rem; font-weight: 600; line-height: 1.4; }
+.valor::before { content: counter(valor, decimal-leading-zero); color: var(--vermelho); font-weight: 900; font-size: 2rem; line-height: 1; letter-spacing: -0.03em; }
+@media (max-width: 700px) { .valores { padding: 1.5rem 1.25rem; } .valores__lista { grid-template-columns: 1fr; } .valores .valores__lista .valor:nth-child(n) { grid-column: 1 / -1; } }
+
 .pagina-com-sumario { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 4rem; align-items: start; }
 .pagina__corpo { max-width: var(--largura-texto); padding-bottom: 2rem; }
 .sumario { position: sticky; top: calc(var(--altura-topo) + 1rem); padding-top: 3.5rem; font-size: 0.85rem; }

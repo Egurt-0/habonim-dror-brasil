@@ -17,5 +17,9 @@ def numeros():
     return Numero.objects.all()
 
 
+def numeros_de_quem_somos():
+    return Numero.objects.filter(em_quem_somos=True)
+
+
 def numeros_em_destaque():
     return Numero.objects.filter(destaque=True)
