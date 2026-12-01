@@ -30,7 +30,17 @@ sem decisão explícita dele. O site oficial continua na `main`, intacto.
   fica centralizada na metade direita, com mais zoom. **Profundidade**: caixas e placas
   flutuam acima do chão com linhas pontilhadas descendo dos cantos; "portas" no topo das
   caixas; trilhas de circuito e pinos nas camadas da peça central.
-- **Capa — a cena** (CSS 3D, sem biblioteca, sem imagem gerada):
+- **3D de verdade (rodada 6)**: a cena da Início agora é **WebGL (Three.js 0.170.0)**, com
+  sólidos, luz, sombras no chão e brilho (bloom). Arquivo: `static/js/cena-3d.js`. A Three.js
+  fica **dentro do projeto** (`static/vendor/three/`, licença MIT), sem CDN (LGPD).
+  - **Logo 3D**: o arquivo oficial `semel-branco.png` foi **vetorizado automaticamente**
+    (potrace) em `static/experimento-3d/semel-vetor.svg` e **extrudado** (espessura + chanfro).
+    Não foi redesenhado à mão. Aparece na peça central e ao lado do nome.
+  - Passar o mouse levanta a peça e acende o contorno em vermelho; clicar dá zoom e abre a
+    página; a cena segue o mouse de leve; arcos giram; peças caem e assentam ao abrir.
+  - Sem WebGL (ou se algo falhar), fica a cena em CSS abaixo, como reserva.
+  - Para ver erros na própria página: abrir com `?debug3d` no endereço.
+- **Capa — a cena em CSS (reserva)** (CSS 3D, sem biblioteca, sem imagem gerada):
   - no centro, a peça vinho com a **estrela oficial** (`semel-branco.png`);
   - caixas: Snifim, Processo educativo, Atividades;
   - placas: Kehilá HD, Participe, Glossário (todas levam à página);

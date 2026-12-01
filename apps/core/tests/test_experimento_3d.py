@@ -95,3 +95,9 @@ def test_logo_3d_e_o_arquivo_oficial_em_camadas(capa):
 def test_capa_tem_um_botao_so(capa):
     acoes = capa.split('class="x3d-capa__acoes"')[1].split("</div>")[0]
     assert acoes.count('class="x3d-pilula') == 1 and "Encontre seu snif" in acoes
+
+
+@pytest.mark.django_db
+def test_nenhum_comentario_de_template_vaza_na_pagina(capa):
+    # {# ... #} de várias linhas não é comentário no Django: aparece escrito na página.
+    assert "{#" not in capa and "#}" not in capa

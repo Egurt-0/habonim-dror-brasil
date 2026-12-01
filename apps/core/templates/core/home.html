@@ -11,6 +11,11 @@
   {# A 1ª foto do hero é um background: sem o preload o navegador só a descobre depois do CSS. #}
   {% if fotos_fundo %}<link rel="preload" as="image" href="{% static fotos_fundo.0 %}" fetchpriority="high">{% endif %}
   <script type="application/ld+json">{{ dados_estruturados }}</script>
+  {# EXPERIMENTO 3D: Three.js hospedado no próprio site (static/vendor/three, MIT), sem CDN. #}
+  <script type="importmap">
+    {"imports": {"three": "{% static 'vendor/three/three.module.min.js' %}", "three/addons/": "{% static 'vendor/three/addons/' %}"}}
+  </script>
+  <script type="module" src="{% static 'js/cena-3d.js' %}"></script>
 {% endblock %}
 
 {% block conteudo %}
@@ -24,7 +29,7 @@ EXPERIMENTO 3D (branch experimento/3d): a capa é a cena isométrica em TELA CHE
 Cada peça leva a uma página; ao clicar, a cena dá zoom na peça antes de abrir (experimento-3d.js).
 Nada de imagem gerada: só a logo oficial (semel-branco.png) sobre a peça central.
 {% endcomment %}
-<section class="x3d-capa">
+<section class="x3d-capa" data-logo-vetor="{% static 'experimento-3d/semel-vetor.svg' %}">
   <div class="x3d-cena" role="navigation" aria-label="Mapa do site">
     <div class="x3d-plano">
       <div class="x3d-chao" aria-hidden="true"></div>
@@ -89,11 +94,11 @@ Nada de imagem gerada: só a logo oficial (semel-branco.png) sobre a peça centr
     </div>
   </div>
 
-  {# Texto no meio da altura, à esquerda (como na referência). A logo é o ARQUIVO OFICIAL
-     empilhado em camadas finas (translateZ), o que dá volume sem redesenhar nada. #}
+  {% comment %}Texto no meio da altura, à esquerda (como na referência). A logo 3D é o arquivo
+  oficial vetorizado e extrudado em WebGL (cena-3d.js); sem WebGL, ficam as camadas do PNG.{% endcomment %}
   <div class="x3d-capa__texto">
     <h1 class="x3d-marca3d">
-      {% if logos.semel_branco %}<span class="x3d-marca3d__logo" aria-hidden="true"><span class="x3d-marca3d__giro"><img class="x3d-marca3d__camada" style="--c:0" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:1" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:2" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:3" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:4" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:5" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:6" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:7" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:8" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:9" src="{% static logos.semel_branco %}" alt=""></span></span>{% endif %}
+      {% if logos.semel_branco %}<span class="x3d-marca3d__logo" aria-hidden="true" data-logo-vetor="{% static 'experimento-3d/semel-vetor.svg' %}"><span class="x3d-marca3d__giro"><img class="x3d-marca3d__camada" style="--c:0" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:1" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:2" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:3" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:4" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:5" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:6" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:7" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:8" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:9" src="{% static logos.semel_branco %}" alt=""></span></span>{% endif %}
       <span class="x3d-marca3d__nome">Habonim Dror <span>Brasil</span></span>
     </h1>
     <p class="x3d-capa__sub">{{ blocos.home_hero.texto|com_glossario_inline }}</p>

@@ -1,0 +1,583 @@
+// EXPERIMENTO 3D (branch experimento/3d): a cena da Início em WebGL (Three.js, hospedado no
+// próprio site, sem CDN). Sólidos com luz, sombra e brilho de verdade. Se o WebGL não existir
+// ou algo falhar, nada acontece: a cena em CSS (fallback) continua no lugar.
+//
+// A logo é o arquivo oficial semel-branco.png VETORIZADO automaticamente (potrace) e extrudado:
+// static/experimento-3d/semel-vetor.svg. Não foi redesenhada à mão.
+//
+// Os links das peças vêm do próprio HTML (as peças da cena em CSS): o 3D só lê os href.
+
+import * as THREE from "three";
+import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+const COR = {
+  fundo: 0x090707,
+  peca: 0x110c0d,
+  pecaLado: 0x0b0809,
+  linha: 0xffffff,
+  vermelho: 0xda221e,
+  vinho: 0x5c0d12,
+};
+const semMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const temMouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+function suportaWebGL() {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+// ---------- utilidades de desenho ----------
+
+function texturaTexto(texto, { largura = 1024, altura = 256, tamanho = 96, cor = "#f1ecec", peso = 800, espaco = 6 } = {}) {
+  const canvas = document.createElement("canvas");
+  canvas.width = largura;
+  canvas.height = altura;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = cor;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `${peso} ${tamanho}px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+  if ("letterSpacing" in ctx) ctx.letterSpacing = `${espaco}px`;
+  const linhas = texto.toUpperCase().split("\n");
+  const passo = tamanho * 1.1;
+  linhas.forEach((linha, i) => {
+    ctx.fillText(linha, largura / 2, altura / 2 + (i - (linhas.length - 1) / 2) * passo);
+  });
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function rotulo(texto, largura, profundidade, opcoes) {
+  // Plano deitado sobre o topo de uma peça, com o texto correndo ao longo do eixo -z
+  // (a mesma direção da referência: o texto "sobe" em diagonal para a direita).
+  const tex = texturaTexto(texto, opcoes);
+  const geo = new THREE.PlaneGeometry(largura, profundidade);
+  geo.rotateX(-Math.PI / 2);
+  geo.rotateY(Math.PI / 2);
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+  return new THREE.Mesh(geo, mat);
+}
+
+function contorno(geo, cor = COR.linha, opacidade = 0.22) {
+  const linhas = new THREE.LineSegments(
+    new THREE.EdgesGeometry(geo, 35),
+    new THREE.LineBasicMaterial({ color: cor, transparent: true, opacity: opacidade }),
+  );
+  linhas.userData.contorno = true;
+  return linhas;
+}
+
+function caixaSolida(lx, ly, lz, { raio = 0.03, cor = COR.peca } = {}) {
+  const geo = new RoundedBoxGeometry(lx, ly, lz, 3, raio);
+  const mat = new THREE.MeshStandardMaterial({ color: cor, roughness: 0.55, metalness: 0.25 });
+  const malha = new THREE.Mesh(geo, mat);
+  malha.castShadow = true;
+  malha.receiveShadow = true;
+  const grupo = new THREE.Group();
+  grupo.add(malha, contorno(new THREE.BoxGeometry(lx, ly, lz)));
+  return grupo;
+}
+
+function linhaTracejada(pontos, { cor = COR.linha, opacidade = 0.4, traco = 0.08, espaco = 0.07 } = {}) {
+  const geo = new THREE.BufferGeometry().setFromPoints(pontos);
+  const linha = new THREE.Line(
+    geo,
+    new THREE.LineDashedMaterial({ color: cor, dashSize: traco, gapSize: espaco, transparent: true, opacity: opacidade }),
+  );
+  linha.computeLineDistances();
+  return linha;
+}
+
+function quedas(grupo, lx, lz, altura) {
+  // Linhas pontilhadas verticais dos cantos de uma peça flutuante até o chão.
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+    const x = (sx * lx) / 2;
+    const z = (sz * lz) / 2;
+    grupo.add(linhaTracejada([new THREE.Vector3(x, 0, z), new THREE.Vector3(x, -altura, z)], { opacidade: 0.3 }));
+  });
+}
+
+function grade(tamanho = 26, passo = 0.6) {
+  // Grade do chão que some aos poucos longe do centro (alfa por vértice).
+  const pos = [];
+  const cores = [];
+  const meio = tamanho / 2;
+  const alfa = (x, z) => Math.max(0, 1 - Math.hypot(x, z) / (meio * 0.85)) ** 1.6 * 0.13;
+  const seg = 0.3;
+  for (let v = -meio; v <= meio + 1e-6; v += passo) {
+    for (let t = -meio; t < meio; t += seg) {
+      for (const [x1, z1, x2, z2] of [[v, t, v, t + seg], [t, v, t + seg, v]]) {
+        pos.push(x1, 0, z1, x2, 0, z2);
+        cores.push(1, 1, 1, alfa(x1, z1), 1, 1, 1, alfa(x2, z2));
+      }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(cores, 4));
+  return new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
+}
+
+function brilhoNoChao(raio = 5) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  g.addColorStop(0, "rgba(218,34,30,0.32)");
+  g.addColorStop(0.45, "rgba(150,20,24,0.1)");
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(canvas);
+  const plano = new THREE.Mesh(
+    new THREE.PlaneGeometry(raio * 2, raio * 2),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
+  );
+  plano.rotation.x = -Math.PI / 2;
+  plano.position.y = 0.005;
+  return plano;
+}
+
+async function logoExtrudada(url, { largura = 1.3, profundidade = 0.12 } = {}) {
+  const dados = await new SVGLoader().loadAsync(url);
+  const formas = dados.paths.flatMap((p) => SVGLoader.createShapes(p));
+  const geo = new THREE.ExtrudeGeometry(formas, {
+    depth: profundidade * 100,
+    bevelEnabled: true,
+    bevelThickness: 4,
+    bevelSize: 2.2,
+    bevelSegments: 3,
+    curveSegments: 24,
+  });
+  geo.center();
+  geo.computeBoundingBox();
+  const caixa = geo.boundingBox;
+  const escala = largura / (caixa.max.x - caixa.min.x);
+  geo.scale(escala, -escala, escala); // SVG tem o y para baixo
+  geo.computeVertexNormals();
+  const malha = new THREE.Mesh(
+    geo,
+    new THREE.MeshStandardMaterial({ color: 0xf2eded, emissive: 0xffffff, emissiveIntensity: 0.06, roughness: 0.35, metalness: 0.45 }),
+  );
+  malha.castShadow = true;
+  return malha;
+}
+
+// ---------- a cena da Início ----------
+
+async function montarCapa(capa) {
+  const cenaCss = capa.querySelector(".x3d-cena");
+  const links = Object.fromEntries(
+    [...capa.querySelectorAll(".x3d-plano a[href]")].map((a) => [a.getAttribute("aria-label") || a.textContent.trim(), a.href]),
+  );
+  const numeros = [...capa.querySelectorAll(".x3d-numero")].map((n) => n.textContent.trim());
+  const urlLogo = capa.dataset.logoVetor;
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.domElement.className = "x3d-webgl__canvas";
+  renderer.domElement.setAttribute("aria-hidden", "true");
+
+  const cena = new THREE.Scene();
+  cena.background = new THREE.Color(COR.fundo);
+
+  // Câmera isométrica (ortográfica), como a referência.
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+  camera.position.set(10, 9.2, 10);
+  camera.lookAt(0, 0, 0);
+
+  // Luzes: ambiente baixa, uma luz principal com sombras e o vermelho saindo da peça central.
+  cena.add(new THREE.HemisphereLight(0xffffff, 0x220505, 0.55));
+  const chave = new THREE.DirectionalLight(0xffffff, 2.2);
+  chave.position.set(-4, 10, 6);
+  chave.castShadow = true;
+  chave.shadow.mapSize.set(2048, 2048);
+  Object.assign(chave.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 30 });
+  chave.shadow.radius = 6;
+  chave.shadow.bias = -0.0005;
+  cena.add(chave);
+  const vermelha = new THREE.PointLight(COR.vermelho, 7, 6, 1.8);
+  vermelha.position.set(0, 1.4, 0);
+  cena.add(vermelha);
+
+  const mundo = new THREE.Group(); // gira de leve com o mouse
+  cena.add(mundo);
+
+  // Chão: recebe sombra, grade que some nas bordas e brilho vermelho no meio.
+  const chao = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.55 }));
+  chao.rotation.x = -Math.PI / 2;
+  chao.receiveShadow = true;
+  mundo.add(chao, grade(), brilhoNoChao());
+
+  const clicaveis = []; // grupos com userData.href
+  const animados = []; // { obj, yFinal, atraso }
+  const adicionar = (obj, atraso) => {
+    animados.push({ obj, yFinal: obj.position.y, atraso });
+    mundo.add(obj);
+  };
+
+  // --- Peça central: três camadas, topo vinho, estrela extrudada ---
+  const centro = new THREE.Group();
+  centro.position.set(0, 0.35, 0);
+  const base = caixaSolida(2.5, 0.14, 2.5, { cor: COR.pecaLado });
+  base.position.y = 0;
+  const meio = caixaSolida(2.15, 0.14, 2.15);
+  meio.position.y = 0.2;
+  // trilhas de circuito no meio: tiras finas brilhando de leve
+  for (let i = -2; i <= 2; i++) {
+    const tira = new THREE.Mesh(
+      new THREE.BoxGeometry(2.05, 0.004, 0.02),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18 }),
+    );
+    tira.position.set(0, 0.275, i * 0.38);
+    centro.add(tira);
+  }
+  const topoGeo = new RoundedBoxGeometry(1.85, 0.2, 1.85, 4, 0.04);
+  const topoMat = new THREE.MeshStandardMaterial({ color: COR.vinho, emissive: 0x5a0b10, emissiveIntensity: 0.45, roughness: 0.4, metalness: 0.3 });
+  const topo = new THREE.Mesh(topoGeo, topoMat);
+  topo.castShadow = topo.receiveShadow = true;
+  topo.position.y = 0.42;
+  const topoContorno = contorno(new THREE.BoxGeometry(1.85, 0.2, 1.85), 0xffffff, 0.8);
+  topoContorno.position.y = 0.42;
+  centro.add(base, meio, topo, topoContorno);
+  quedas(centro, 2.5, 2.5, 0.35);
+  if (urlLogo) {
+    try {
+      const estrela = await logoExtrudada(urlLogo, { largura: 1.3, profundidade: 0.14 });
+      estrela.rotation.x = -Math.PI / 2;
+      estrela.rotation.z = Math.PI / 4; // alinhada à diagonal da peça, como na referência
+      estrela.position.y = 0.6;
+      centro.add(estrela);
+      centro.userData.estrela = estrela;
+    } catch (erro) {
+      console.warn("Logo 3D não carregou:", erro);
+    }
+  }
+  centro.userData.href = links["Quem somos"];
+  centro.userData.alvo = topo;
+  clicaveis.push(centro);
+  adicionar(centro, 0);
+
+  // --- Caixas de servidor (flutuando, com quedas) ---
+  const caixas = [
+    { nome: "Snifim", x: -3.28, z: -0.6 },
+    { nome: "Processo educativo", x: -2.08, z: -1.5 },
+    { nome: "Atividades", x: -0.88, z: -2.4 },
+  ];
+  caixas.forEach(({ nome, x, z }, i) => {
+    const g = new THREE.Group();
+    g.position.set(x, 1.25, z);
+    const lx = 0.84, lz = 1.2;
+    // cinco "gavetas" empilhadas: a lateral fica com as frestas da referência
+    for (let k = 0; k < 5; k++) {
+      const gaveta = caixaSolida(lx, 0.09, lz, { raio: 0.015, cor: k === 4 ? COR.peca : COR.pecaLado });
+      gaveta.position.y = k * 0.1;
+      g.add(gaveta);
+    }
+    const etiqueta = rotulo(nome.replace(" ", "\n"), lz * 0.86, lx * 0.6, { tamanho: nome.length > 10 ? 70 : 92 });
+    etiqueta.position.y = 0.4 + 0.046;
+    g.add(etiqueta);
+    // portas no topo
+    [0, 1].forEach((p) => {
+      const porta = contorno(new THREE.BoxGeometry(0.1, 0.01, 0.16), 0xffffff, 0.55);
+      porta.position.set(-lx / 2 + 0.12, 0.45, lz / 2 - 0.14 - p * 0.2);
+      g.add(porta);
+    });
+    quedas(g, lx, lz, 1.25);
+    g.userData.href = links[nome];
+    clicaveis.push(g);
+    adicionar(g, 0.15 + i * 0.1);
+  });
+
+  // --- Placas (flutuando baixo) ---
+  const placas = [
+    { nome: "Kehilá HD", x: 0.58, z: 2.75 },
+    { nome: "Participe", x: 1.38, z: 2.25 },
+    { nome: "Glossário", x: 2.18, z: 1.75 },
+  ];
+  placas.forEach(({ nome, x, z }, i) => {
+    const g = new THREE.Group();
+    g.position.set(x, 0.55, z);
+    const lx = 0.56, lz = 1.95;
+    const corpo = caixaSolida(lx, 0.08, lz);
+    g.add(corpo);
+    const sombraPlaca = caixaSolida(lx, 0.06, lz, { cor: COR.pecaLado });
+    sombraPlaca.position.set(0.06, -0.12, 0.06);
+    g.add(sombraPlaca);
+    const icone = new THREE.Mesh(
+      new RoundedBoxGeometry(0.26, 0.05, 0.26, 2, 0.02),
+      new THREE.MeshStandardMaterial({ color: COR.vinho, emissive: 0x4a0a0e, emissiveIntensity: 0.8, roughness: 0.4 }),
+    );
+    icone.position.set(0, 0.06, lz / 2 - 0.26);
+    g.add(icone);
+    const etiqueta = rotulo(nome, lz * 0.62, lx * 0.7, { tamanho: 100 });
+    etiqueta.position.set(0, 0.045, -0.16);
+    g.add(etiqueta);
+    quedas(g, lx, lz, 0.55);
+    g.userData.href = links[nome];
+    clicaveis.push(g);
+    adicionar(g, 0.45 + i * 0.08);
+  });
+
+  // --- Pílulas com os números (vêm do banco, pelo HTML) ---
+  numeros.forEach((texto, i) => {
+    const forma = new THREE.Shape();
+    const c = 0.65, r = 0.17;
+    forma.absarc(-c + r, 0, r, Math.PI / 2, (Math.PI * 3) / 2);
+    forma.absarc(c - r, 0, r, -Math.PI / 2, Math.PI / 2);
+    const geo = new THREE.ExtrudeGeometry(forma, { depth: 0.08, bevelEnabled: false, curveSegments: 16 });
+    geo.rotateX(Math.PI / 2);
+    geo.rotateY(Math.PI / 2);
+    const pilula = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: COR.peca, roughness: 0.5, metalness: 0.2 }));
+    pilula.castShadow = pilula.receiveShadow = true;
+    const g = new THREE.Group();
+    g.add(pilula, contorno(geo, 0xffffff, 0.5));
+    const etiqueta = rotulo(texto, 1.15, 0.3, { tamanho: 90, cor: "#b8aeaf" });
+    etiqueta.position.y = 0.002;
+    g.add(etiqueta);
+    g.position.set(3.05 - 0.62 * i, 0.2, -0.1 - 0.72 * i);
+    adicionar(g, 0.6 + i * 0.06);
+  });
+
+  // --- Nós com o arco girando ---
+  const arcos = [];
+  [[-1.13, 1.33], [1.37, 0.83]].forEach(([x, z], i) => {
+    const g = caixaSolida(0.36, 0.08, 0.36);
+    g.position.set(x, 0.18, z);
+    const arco = new THREE.Mesh(
+      new THREE.TorusGeometry(0.1, 0.018, 8, 32, Math.PI * 1.3),
+      new THREE.MeshBasicMaterial({ color: COR.vermelho }),
+    );
+    arco.rotation.x = -Math.PI / 2;
+    arco.position.y = 0.05;
+    g.add(arco);
+    arcos.push(arco);
+    adicionar(g, 0.7 + i * 0.05);
+  });
+
+  // --- Fios tracejados no chão, do centro até cada peça ---
+  [...caixas, ...placas].forEach(({ x, z }) => {
+    mundo.add(linhaTracejada([new THREE.Vector3(0, 0.01, 0), new THREE.Vector3(x, 0.01, z)], { opacidade: 0.35 }));
+  });
+
+  // ---------- render, tamanho e enquadramento ----------
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(cena, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.32, 0.45, 0.9);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+
+  const enquadrar = () => {
+    const w = cenaCss.clientWidth || capa.clientWidth;
+    const h = cenaCss.clientHeight || capa.clientHeight;
+    renderer.setSize(w, h, false);
+    composer.setSize(w, h);
+    const largo = window.innerWidth > 1000;
+    // "Altura" do mundo que cabe na tela; menor = mais zoom.
+    const alturaMundo = largo ? 7.6 : 8.8;
+    const aspecto = w / h;
+    camera.left = (-alturaMundo * aspecto) / 2;
+    camera.right = (alturaMundo * aspecto) / 2;
+    camera.top = alturaMundo / 2;
+    camera.bottom = -alturaMundo / 2;
+    // Como a referência: no computador a cena fica centralizada na metade direita.
+    if (largo) camera.setViewOffset(w, h, -w * 0.17, -h * 0.13, w, h);
+    else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+  };
+
+  // ---------- interação ----------
+  const raio = new THREE.Raycaster();
+  const ponteiro = new THREE.Vector2(9, 9);
+  let sobre = null;
+  let indo = false;
+  const alvoMundo = { rx: 0, ry: 0 };
+
+  const acharPeca = (obj) => {
+    while (obj && !obj.userData.href) obj = obj.parent;
+    return obj;
+  };
+  const atualizarPonteiro = (evento) => {
+    const r = renderer.domElement.getBoundingClientRect();
+    ponteiro.set(((evento.clientX - r.left) / r.width) * 2 - 1, -((evento.clientY - r.top) / r.height) * 2 + 1);
+  };
+  const pintarContorno = (grupo, cor) => {
+    grupo.traverse((o) => {
+      if (o.userData.contorno) {
+        o.material.color.set(cor);
+        o.material.opacity = cor === COR.linha ? 0.22 : 1;
+      }
+    });
+  };
+
+  renderer.domElement.addEventListener("pointermove", (evento) => {
+    atualizarPonteiro(evento);
+    if (temMouse && !semMovimento) {
+      alvoMundo.ry = ponteiro.x * 0.06;
+      alvoMundo.rx = -ponteiro.y * 0.03;
+    }
+  });
+  renderer.domElement.addEventListener("pointerleave", () => {
+    ponteiro.set(9, 9);
+    alvoMundo.rx = alvoMundo.ry = 0;
+  });
+  renderer.domElement.addEventListener("click", (evento) => {
+    if (indo) return;
+    atualizarPonteiro(evento);
+    raio.setFromCamera(ponteiro, camera);
+    const acerto = raio.intersectObjects(clicaveis, true)[0];
+    const peca = acerto && acharPeca(acerto.object);
+    if (!peca || !peca.userData.href) return;
+    if (semMovimento) {
+      window.location.href = peca.userData.href;
+      return;
+    }
+    indo = { peca, inicio: performance.now(), zoom0: camera.zoom };
+    window.setTimeout(() => { window.location.href = peca.userData.href; }, 520);
+  });
+  window.addEventListener("pageshow", (evento) => {
+    if (evento.persisted && indo) {
+      indo = false;
+      camera.zoom = 1;
+      camera.updateProjectionMatrix();
+    }
+  });
+
+  // ---------- animação ----------
+  const relogio = new THREE.Clock();
+  const inicio = performance.now();
+  const suave = (t) => 1 - (1 - t) ** 3;
+
+  const quadro = () => {
+    const t = relogio.getElapsedTime();
+    const desdeInicio = (performance.now() - inicio) / 1000;
+
+    // Entrada: cada peça cai do alto e assenta.
+    animados.forEach(({ obj, yFinal, atraso }) => {
+      const p = semMovimento ? 1 : Math.min(1, Math.max(0, (desdeInicio - atraso) / 0.9));
+      obj.position.y = yFinal + (1 - suave(p)) * 3;
+      obj.visible = p > 0;
+    });
+
+    // Passar o mouse: a peça sobe e o contorno acende em vermelho.
+    raio.setFromCamera(ponteiro, camera);
+    const acerto = raio.intersectObjects(clicaveis, true)[0];
+    const novaSobre = acerto ? acharPeca(acerto.object) : null;
+    if (novaSobre !== sobre) {
+      if (sobre) pintarContorno(sobre, COR.linha);
+      if (novaSobre) pintarContorno(novaSobre, COR.vermelho);
+      sobre = novaSobre;
+      renderer.domElement.style.cursor = sobre ? "pointer" : "";
+    }
+    clicaveis.forEach((g) => {
+      const anim = animados.find((a) => a.obj === g);
+      const alvo = g === sobre ? 0.22 : 0;
+      g.userData.sobe = THREE.MathUtils.lerp(g.userData.sobe || 0, alvo, 0.15);
+      if (anim && desdeInicio > anim.atraso + 0.9) g.position.y = anim.yFinal + g.userData.sobe;
+    });
+
+    if (!semMovimento) {
+      // Respiro: as caixas flutuam de leve; arcos giram; a estrela gira devagar.
+      clicaveis.slice(1, 4).forEach((g, i) => { g.position.y += Math.sin(t * 1.2 + i) * 0.03; });
+      arcos.forEach((a, i) => { a.rotation.z = -t * (2.4 + i * 0.4); });
+      if (centro.userData.estrela) centro.userData.estrela.rotation.z = Math.PI / 4 + Math.sin(t * 0.5) * 0.12;
+      mundo.rotation.y = THREE.MathUtils.lerp(mundo.rotation.y, alvoMundo.ry, 0.05);
+      mundo.rotation.x = THREE.MathUtils.lerp(mundo.rotation.x, alvoMundo.rx, 0.05);
+    }
+
+    // Clique: zoom na peça antes de abrir a página.
+    if (indo) {
+      const p = Math.min(1, (performance.now() - indo.inicio) / 500);
+      camera.zoom = indo.zoom0 * (1 + suave(p) * 1.4);
+      camera.updateProjectionMatrix();
+    }
+
+    composer.render();
+  };
+
+  enquadrar();
+  cenaCss.appendChild(renderer.domElement);
+  quadro(); // primeiro quadro já, antes de esconder a versão em CSS (não pisca vazio)
+  capa.classList.add("x3d-webgl");
+  window.addEventListener("resize", () => { enquadrar(); });
+  renderer.setAnimationLoop(quadro);
+  document.addEventListener("visibilitychange", () => {
+    renderer.setAnimationLoop(document.hidden ? null : quadro);
+  });
+}
+
+// ---------- logo 3D ao lado do nome ----------
+
+async function montarMarca(conteiner) {
+  const url = conteiner.dataset.logoVetor;
+  const tamanho = conteiner.clientWidth || 72;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2) * 1.5);
+  renderer.setSize(tamanho, tamanho, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.domElement.className = "x3d-marca3d__canvas";
+  renderer.domElement.setAttribute("aria-hidden", "true");
+
+  const cena = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
+  camera.position.set(0, 0, 4.2);
+  cena.add(new THREE.AmbientLight(0xffffff, 1.1));
+  const luz = new THREE.DirectionalLight(0xffffff, 2.2);
+  luz.position.set(2, 3, 4);
+  cena.add(luz);
+  const vermelha = new THREE.PointLight(COR.vermelho, 4, 6);
+  vermelha.position.set(-2, -1.5, 1);
+  cena.add(vermelha);
+
+  const estrela = await logoExtrudada(url, { largura: 1.75, profundidade: 0.32 });
+  estrela.material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0.15 });
+  cena.add(estrela);
+
+  const relogio = new THREE.Clock();
+  const desenhar = () => {
+    const t = relogio.getElapsedTime();
+    estrela.rotation.y = semMovimento ? -0.45 : Math.sin(t * 0.7) * 0.6;
+    estrela.rotation.x = semMovimento ? 0.18 : Math.sin(t * 0.45) * 0.18;
+    renderer.render(cena, camera);
+  };
+  desenhar();
+  conteiner.replaceChildren(renderer.domElement);
+  conteiner.classList.add("x3d-marca3d__logo--webgl");
+  renderer.setAnimationLoop(desenhar);
+}
+
+// ---------- início ----------
+// Com ?debug3d na URL, erros aparecem escritos na página (para testar sem abrir o console).
+const depurar = new URLSearchParams(window.location.search).has("debug3d");
+const avisar = (titulo, erro) => {
+  console.warn(titulo, erro);
+  if (!depurar) return;
+  const caixa = document.createElement("pre");
+  caixa.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;white-space:pre-wrap;background:#300;color:#fff;padding:8px;font:12px monospace";
+  caixa.textContent = `${titulo}\n${erro && (erro.stack || erro.message || erro)}`;
+  document.body.appendChild(caixa);
+};
+if (depurar) avisar("debug3d: WebGL?", suportaWebGL());
+if (suportaWebGL()) {
+  const capa = document.querySelector(".x3d-capa[data-logo-vetor]");
+  const marca = document.querySelector(".x3d-marca3d__logo[data-logo-vetor]");
+  if (capa) montarCapa(capa).catch((erro) => avisar("Cena 3D: usando a versão em CSS.", erro));
+  if (marca) montarMarca(marca).catch((erro) => avisar("Logo 3D: usando a imagem.", erro));
+}
