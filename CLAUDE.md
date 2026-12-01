@@ -26,6 +26,8 @@ o que existe.
 - **Sem loja.** O site não vende nada (nem o Vinho Guefen, que aparece só como informação, com
   o contato do snif).
 - **Área de doações** com **ranking de doadores** e **opção de doação anônima sempre disponível**.
+  **Adiada (dez/2026):** por enquanto, a página Participe direciona contribuições por e-mail
+  ao guizbar. Doação online fica para o fim do projeto, se o cliente quiser.
 - **Uma página por snif**, com dados, história, galeria de imagens e foto da Bagrut.
 
 ## LGPD (PRIORIDADE MÁXIMA)
@@ -183,12 +185,10 @@ habonim-dror-brasil/
 
 - **Custom user (`apps/contas.User`, com `AUTH_USER_MODEL`) criado ANTES da primeira migration.**
   Trocar depois é muito difícil.
-- **Duas opções explícitas na entrada do site: "Entrar" (login/cadastro) e "Continuar sem
-  login".** A escolha anônima é lembrada na sessão (não perguntar de novo a cada página).
-  O botão "Entrar" fica sempre visível no cabeçalho para quem escolheu seguir sem login.
-- A tela de escolha **não bloqueia o conteúdo**: links diretos (`/snifim/recife/`, vindos do
-  Instagram ou do Google) abrem a página normalmente. Bloquear prejudicaria o SEO e quem chega
-  por link.
+- **Login disponível, nunca obrigatório (revisão do cliente, dez/2026):** a home **não**
+  pergunta mais "Entrar / Continuar sem login", e o "Entrar" saiu do cabeçalho: fica só como
+  link discreto no rodapé. O código de contas continua inteiro (vai servir para doações). A view
+  `contas:sem_login` e `ja_escolheu_entrada` sobraram da tela antiga e não aparecem mais.
 - Login por **e-mail** (não por username), **sem diferenciar maiúsculas** (constraint
   `Lower(email)` + `get_by_natural_key` com `iexact`).
 - **Cadastro (fase 3, decidido):**
@@ -338,11 +338,22 @@ Na máquina de desenvolvimento atual, o Postgres 18 roda na porta **5433** (o 16
   As formas reconhecidas vêm do campo `variantes` de cada `Termo`. **Todo texto vindo do banco
   que pode ter termos em hebraico deve passar por um dos dois filtros.**
 - O **slogan** vem do bloco `slogan` e fica disponível em todo template como `{{ slogan }}`.
+- O **Instagram nacional** vem do título do bloco `instagram_nacional` (só o usuário, sem @) e
+  aparece no rodapé como `{{ instagram_nacional }}`; vazio, o link some.
+- O rodapé traz o crédito "Site desenvolvido e doado por Dudu e Roby" (pedido do cliente).
 - **Idade do movimento nunca é escrita como número fixo.** Em texto do admin (blocos e
   tópicos), use o marcador `{anos}`; em template, `{{ anos_de_movimento }}` ou o filtro
   `{{ texto|com_anos }}`. Cálculo em `apps/core/movimento.py` (ano atual − 1945).
+  Vale também para o `valor` dos números do movimento (o de "anos de história" é `{anos}`).
 - **Conteúdo inicial** está nas migrations `000X_conteudo_inicial.py` de cada app. Elas só criam
   o que não existe (`get_or_create`), então nunca sobrescrevem edições feitas no admin.
+- **Mudança de texto pedida pelo cliente** vai numa migration de dados que **só troca o texto
+  se ele ainda for o original** (e desfaz no sentido contrário). Modelo: `core/0011_revisao_inicio.py`.
+- **Revisão do cliente (dez/2026)**: Google Doc "Revisão do site", com novo esqueleto (Quem somos,
+  Processo educativo, Atividades, Snifim, Kehilá HD, Participe). Ordem combinada, um pull
+  request por item: 1) Início e rodapé ✔; 2) novo esqueleto + redirecionamento das URLs
+  antigas; 3) Quem somos; 4) Processo educativo; 5) Atividades; 6) Kehilá HD; 7) Participe;
+  8) Quero saber mais; 9) fotos e infográficos (em HTML/CSS, não imagem).
 - **Entrada**: `apps/contas/services.py` guarda na sessão a escolha "continuar sem login";
   `ja_escolheu_entrada` fica disponível em todo template via `apps.core.context_processors.site`.
 - Templates de cada app ficam em `apps/<app>/templates/<app>/`; os compartilhados, em

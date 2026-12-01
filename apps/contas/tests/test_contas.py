@@ -24,10 +24,12 @@ class TestUser:
 
 @pytest.mark.django_db
 class TestEntrada:
-    def test_home_mostra_as_duas_opcoes_na_primeira_visita(self, client):
+    def test_home_nao_pergunta_como_entrar(self, client):
+        # Revisão do cliente (dez/2026): o login segue disponível, mas a home não pergunta mais.
         html = client.get(reverse("core:home")).content.decode()
-        assert "Entrar com minha conta" in html
-        assert "Continuar sem login" in html
+        assert "Como você quer entrar?" not in html
+        assert "Continuar sem login" not in html
+        assert "Encontre seu snif" in html
 
     def test_continuar_sem_login_e_lembrado(self, client):
         resposta = client.post(reverse("contas:sem_login"), {"next": "/bases/"})
