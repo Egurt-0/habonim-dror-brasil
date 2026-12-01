@@ -42,3 +42,7 @@ Formatos aceitos: .jpg .jpeg .png .webp (logos tambem .svg)
 
 Sem foto, o lugar fica em vermelho. Fotos com menores: so com autorizacao, ou com
 ninguem identificavel (de costas ou de longe) (LGPD).
+
+IMPORTANTE: NADA DE IMAGEM FEITA OU ALTERADA POR IA
+   Nem gerada, nem "melhorada" ou ampliada por IA. So fotos reais, como sairam da camera
+   (cortar e reduzir pode). Foto com pessoas: so com autorizacao de imagem.
