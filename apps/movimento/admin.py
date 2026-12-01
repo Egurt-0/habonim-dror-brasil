@@ -24,5 +24,5 @@ class TochnitAdmin(admin.ModelAdmin):
 
 @admin.register(Numero)
 class NumeroAdmin(admin.ModelAdmin):
-    list_display = ["valor", "prefixo", "rotulo", "destaque", "ordem"]
-    list_editable = ["destaque", "ordem"]
+    list_display = ["valor", "prefixo", "rotulo", "destaque", "em_quem_somos", "ordem"]
+    list_editable = ["destaque", "em_quem_somos", "ordem"]

@@ -25,6 +25,7 @@ def quem_somos(request):
         "historia",
         "ideologia_em_movimento",
         "pilares_intro",
+        "valores_na_pratica",
         "tora_educativa",
         "tora_educativa_objetivo",
     )
@@ -36,7 +37,7 @@ def quem_somos(request):
             ("ideologia", "Ideologia"),
             ("base-pedagogica", "Base pedagógica"),
         ],
-        "numeros": selectors.numeros(),
+        "numeros": selectors.numeros_de_quem_somos(),
         "snifim": snifim_ativos(),
         "linha_do_tempo": linha_do_tempo(),
         "pilares": selectors.pilares(),
