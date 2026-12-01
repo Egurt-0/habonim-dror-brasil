@@ -1,8 +1,8 @@
 """Revisão do cliente (dez/2026), página Início: novo texto do hero e argumento "Inclusão judaica".
 
 Só troca o texto que continua igual ao original (não mexe em edição feita no admin).
-Também cria o bloco "instagram_nacional" (vazio: o link do rodapé só aparece depois de
-preenchido no admin, com o usuário do Instagram, sem @).
+Também cria o bloco "instagram_nacional" (usuário do Instagram, sem @, editável no admin;
+vazio, o link some do rodapé).
 """
 
 from django.db import migrations
@@ -39,7 +39,9 @@ def _aplicar(apps, de, para):
 
 def aplicar(apps, schema_editor):
     _aplicar(apps, "antigo", "novo")
-    apps.get_model("core", "BlocoTexto").objects.get_or_create(chave="instagram_nacional")
+    apps.get_model("core", "BlocoTexto").objects.get_or_create(
+        chave="instagram_nacional", defaults={"titulo": "habonim_dror_brasil"}
+    )
 
 
 def desfazer(apps, schema_editor):

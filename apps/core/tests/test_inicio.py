@@ -40,7 +40,11 @@ class TestRodape:
     def test_credito(self, home):
         assert "Site desenvolvido e doado por Dudu e Roby." in home()
 
-    def test_instagram_nacional_some_enquanto_vazio(self, home):
+    def test_instagram_nacional_ja_vem_preenchido(self, home):
+        assert 'href="https://www.instagram.com/habonim_dror_brasil/"' in home()
+
+    def test_instagram_nacional_some_se_apagado(self, home):
+        BlocoTexto.objects.filter(chave="instagram_nacional").update(titulo="")
         assert "Instagram @" not in home()
 
     def test_instagram_nacional_aparece_quando_preenchido(self, home):
