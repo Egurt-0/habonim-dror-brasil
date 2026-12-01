@@ -98,7 +98,17 @@ def atividades(request):
 
 
 def kehila_hd(request):
-    textos = blocos("kh_lideranca", "parceiros", "cchds_parceiros", "kh_cchds", "kh_censo")
+    textos = blocos(
+        "kh_lideranca",
+        "parceiros",
+        "cchds_parceiros",
+        "kh_casa_cultura",
+        "kh_casa_cultura_link",
+        "kh_dror_ontem_e_hoje",
+        "kh_dror_ontem_e_hoje_link",
+        "kh_censo",
+        "kh_censo_link",
+    )
     contexto = {
         "blocos": textos,
         "sumario": _sumario(
@@ -106,7 +116,8 @@ def kehila_hd(request):
             [
                 ("formacao-de-lideranca", "Formação de liderança", "kh_lideranca"),
                 ("kehilot", "Nossas Kehilot", None),
-                ("casa-de-cultura", "Casa de Cultura", "kh_cchds"),
+                ("casa-de-cultura", "Casa de Cultura Nacional", "kh_casa_cultura"),
+                ("dror-ontem-e-hoje", "Dror Ontem e Hoje", "kh_dror_ontem_e_hoje"),
                 ("censo", "Censo", "kh_censo"),
             ],
         ),

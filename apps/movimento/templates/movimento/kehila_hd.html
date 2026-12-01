@@ -4,7 +4,7 @@
 {% block titulo %}Kehilá HD{% endblock %}
 
 {% block conteudo %}
-{% include "includes/cabecalho_pagina.html" with pagina="kehila-hd" sobretitulo="5 · Kehilá HD" titulo="O impacto que vai além da tnuá" subtitulo="Oito décadas formando pessoas que continuam construindo suas comunidades." %}
+{% include "includes/cabecalho_pagina.html" with pagina="kehila-hd" sobretitulo="5 · Kehilá HD" titulo="O impacto que vai além da tnuá" subtitulo="Mais de oito décadas formando pessoas que continuam construindo suas comunidades." %}
 
 <div class="container pagina-com-sumario">
   {% include "includes/sumario.html" with itens=sumario %}
@@ -25,8 +25,9 @@
       {% include "includes/secao.html" with bloco=blocos.cchds_parceiros nivel=3 %}
     </section>
 
-    {% include "includes/secao.html" with bloco=blocos.kh_cchds id="casa-de-cultura" %}
-    {% include "includes/secao.html" with bloco=blocos.kh_censo id="censo" %}
+    {% include "includes/secao.html" with bloco=blocos.kh_casa_cultura id="casa-de-cultura" link=blocos.kh_casa_cultura_link %}
+    {% include "includes/secao.html" with bloco=blocos.kh_dror_ontem_e_hoje id="dror-ontem-e-hoje" link=blocos.kh_dror_ontem_e_hoje_link %}
+    {% include "includes/secao.html" with bloco=blocos.kh_censo id="censo" classe="secao--destaque" link=blocos.kh_censo_link %}
 
     {% url 'movimento:participe' as url_proximo %}
     {% include "includes/proximo.html" with texto="Quer fazer parte dessa construção?" rotulo="Participe" url=url_proximo %}
