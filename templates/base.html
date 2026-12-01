@@ -20,6 +20,9 @@
   {% if logos.completo %}{% static logos.completo as url_logo %}{% endif %}
   <meta name="twitter:card" content="{% if imagem_pagina and imagem_pagina != url_logo %}summary_large_image{% else %}summary{% endif %}">
   <meta name="theme-color" content="#da221e">
+  {% comment %}Tema escolhido no botão do topo: aplicado antes de desenhar a página, para não piscar
+  branco. Fica só no navegador (localStorage), nunca vai para o servidor. Sem escolha, segue o sistema.{% endcomment %}
+  <script>try{var t=localStorage.getItem("tema");if(t==="claro"||t==="escuro")document.documentElement.dataset.tema=t}catch(e){}</script>
   {% if logos.icone %}<link rel="icon" href="{% static logos.icone %}">{% endif %}
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   <script src="{% static 'js/site.js' %}" defer></script>
@@ -40,7 +43,8 @@
   <header class="topo">
     <div class="topo__barra container">
       <a class="marca" href="{% url 'core:home' %}" aria-label="Habonim Dror Brasil, página inicial">
-        {% if logos.semel %}<img class="marca__semel" src="{% static logos.semel %}" alt="">{% endif %}
+        {% if logos.semel %}<img class="marca__semel marca__semel--claro" src="{% static logos.semel %}" alt="">{% endif %}
+        {% if logos.semel_branco %}<img class="marca__semel marca__semel--escuro" src="{% static logos.semel_branco %}" alt="">{% endif %}
         <span class="marca__texto">
           <span class="marca__nome">Habonim Dror</span>
           <span class="marca__pais">Brasil</span>
@@ -81,6 +85,12 @@
           <a class="botao" href="{% url 'snifim:saber_mais' %}">Quero saber mais</a>
         </div>
       </nav>
+
+      {# Escondido sem JavaScript (não funcionaria); o site.js mostra e cuida do clique. #}
+      <button class="tema-botao" type="button" aria-pressed="false" aria-label="Ativar modo escuro" hidden>
+        <svg class="tema-botao__lua" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 14.5A9 9 0 0 1 9.5 3a9 9 0 1 0 11.5 11.5Z"/></svg>
+        <svg class="tema-botao__sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></g></svg>
+      </button>
     </div>
   </header>
 
