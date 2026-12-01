@@ -42,10 +42,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3 { line-height: 1.05; color: var(--texto); text-wrap: balance; font-weight: 800; letter-spacing: -0.02em; }
+h1, h2, h3, h4 { line-height: 1.05; color: var(--texto); text-wrap: balance; font-weight: 800; letter-spacing: -0.02em; }
 h1 { font-size: clamp(2.4rem, 6vw, 4.5rem); margin: 0 0 1rem; text-transform: uppercase; }
 h2 { font-size: clamp(1.6rem, 3.2vw, 2.4rem); margin: 0 0 1.25rem; }
 h3 { font-size: 1.2rem; margin: 1.75rem 0 0.5rem; letter-spacing: -0.01em; line-height: 1.25; }
+h4 { font-size: 1.05rem; margin: 1.5rem 0 0.5rem; letter-spacing: -0.01em; line-height: 1.25; }
 
 a { color: var(--vermelho); }
 a:hover { color: var(--vermelho-escuro); }
@@ -93,11 +94,12 @@ a:hover { color: var(--vermelho-escuro); }
 .marca__nome { font-weight: 900; font-size: 1.15rem; color: var(--texto); letter-spacing: -0.02em; text-transform: uppercase; }
 .marca__pais { font-weight: 700; font-size: 0.78rem; color: var(--vermelho); text-transform: uppercase; letter-spacing: 0.18em; }
 
-.menu { display: flex; align-items: center; gap: 2rem; }
-.menu ul { display: flex; gap: 1.6rem; list-style: none; margin: 0; padding: 0; }
+.menu { display: flex; align-items: center; gap: 1.5rem; }
+.menu ul { display: flex; gap: 1.15rem; list-style: none; margin: 0; padding: 0; }
 .menu ul a {
   position: relative; text-decoration: none; color: var(--texto);
-  font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em;
+  font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em;
+  white-space: nowrap; /* "Quem somos" e "Kehilá HD" não quebram em duas linhas */
 }
 .menu ul a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: -6px; height: 2px; background: var(--vermelho); transition: right 0.2s; }
 .menu ul a:hover::after, .menu ul a[aria-current="page"]::after { right: 0; }
@@ -130,7 +132,8 @@ a:hover { color: var(--vermelho-escuro); }
 .menu__usuario:hover { color: var(--vermelho); }
 .topo__menu-botao { display: none; }
 
-@media (max-width: 1060px) {
+/* 8 itens no menu: abaixo disso, vira o botão "Menu". Mesmo valor no <noscript> do base.html. */
+@media (max-width: 1240px) {
   .topo__menu-botao {
     display: inline-flex; padding: 0.55rem 1rem; border: 2px solid var(--texto); border-radius: var(--raio);
     background: transparent; font: inherit; font-weight: 700; font-size: 0.75rem;
@@ -308,6 +311,8 @@ a:hover { color: var(--vermelho-escuro); }
 
 /* Seções de texto */
 .secao { padding: 3.5rem 0 0.5rem; }
+/* Seção de bloco dentro de outra seção (título h3): sem o respiro grande. */
+.secao--sub { padding: 0; }
 .secao > h2 { text-transform: uppercase; }
 .secao > h2::after { content: ""; display: block; width: 3rem; height: 3px; background: var(--vermelho); margin-top: 1rem; }
 .secao--destaque { background: var(--vermelho); color: var(--branco); padding: 2.5rem; margin-top: 3.5rem; }
@@ -331,7 +336,7 @@ a:hover { color: var(--vermelho-escuro); }
 
 .pilares { display: grid; gap: 0; margin-bottom: 1.5rem; border-top: 2px solid var(--texto); }
 .pilar { padding: 1.5rem 0; border-bottom: 1px solid var(--borda); }
-.pilar h3 { margin: 0 0 0.4rem; font-size: 1.35rem; text-transform: uppercase; }
+.pilar h4 { margin: 0 0 0.4rem; font-size: 1.35rem; text-transform: uppercase; }
 .pilar__sub { font-weight: 500; color: var(--texto-suave); font-size: 0.9rem; text-transform: none; letter-spacing: 0; }
 .pilar__resumo { margin: 0 0 0.75rem; }
 details summary { cursor: pointer; color: var(--vermelho); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; }
@@ -366,7 +371,7 @@ details[open] summary { margin-bottom: 1rem; }
   font-weight: 900; font-size: 1.8rem; line-height: 1; color: var(--vermelho); letter-spacing: -0.03em;
 }
 .jornada__etapa--fim::before { content: "→"; }
-.jornada__etapa h3 { margin: 0 0 0.2rem; text-transform: uppercase; }
+.jornada__etapa h4 { margin: 0 0 0.2rem; text-transform: uppercase; }
 .jornada__etapa p { margin: 0; color: var(--texto-suave); }
 
 .proximo { margin: 4rem 0 1rem; padding: 2rem; background: var(--texto); color: var(--branco); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }

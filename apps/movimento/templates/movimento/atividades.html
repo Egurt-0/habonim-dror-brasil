@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block titulo %}Atividades{% endblock %}
+
+{% block conteudo %}
+{% include "includes/cabecalho_pagina.html" with pagina="atividades" sobretitulo="3 · Atividades" titulo="Atividades" subtitulo="Dos sábados no snif às machanot nacionais e ao ano em Israel." %}
+
+<div class="container pagina-com-sumario">
+  {% include "includes/sumario.html" with itens=sumario %}
+
+  <div class="pagina__corpo">
+    {% include "includes/secao.html" with bloco=blocos.st_sabados id="sabados" %}
+    {% include "includes/secao.html" with bloco=blocos.st_machanot_locais id="machanot-locais" %}
+    {% include "includes/secao.html" with bloco=blocos.sb_machanot_centrais id="machanot-centrais" %}
+    {% include "includes/secao.html" with bloco=blocos.sb_shnat id="shnat" %}
+
+    {% url 'snifim:lista' as url_proximo %}
+    {% include "includes/proximo.html" with texto="Onde tudo isso acontece?" rotulo="Conheça os snifim" url=url_proximo %}
+  </div>
+</div>
+{% endblock %}

@@ -6,7 +6,7 @@ from django.conf import settings
 from django.template.loader import render_to_string
 from django.urls import reverse
 
-PAGINAS = ["/", "/bases/", "/snifim/", "/snifim/recife/", "/glossario/", "/quero-saber-mais/"]
+PAGINAS = ["/", "/quem-somos/", "/snifim/", "/snifim/recife/", "/glossario/", "/quero-saber-mais/"]
 
 
 @pytest.mark.django_db
@@ -42,7 +42,7 @@ def test_sitemap_lista_paginas_e_snifim_ativos(client):
     resposta = client.get(reverse("core:sitemap"))
     assert resposta["Content-Type"] == "application/xml"
     xml = resposta.content.decode()
-    assert f"<loc>{settings.SITE_URL}/bases/</loc>" in xml
+    assert f"<loc>{settings.SITE_URL}/quem-somos/</loc>" in xml
     assert f"<loc>{settings.SITE_URL}/snifim/recife/</loc>" in xml
     assert "/snifim/manaus/" not in xml
     assert "/contas/" not in xml

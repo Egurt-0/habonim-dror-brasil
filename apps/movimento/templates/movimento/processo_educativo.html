@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load glossario %}
+
+{% block titulo %}Processo educativo{% endblock %}
+
+{% block conteudo %}
+{% include "includes/cabecalho_pagina.html" with pagina="processo-educativo" sobretitulo="2 · Processo educativo" titulo="Processo educativo" subtitulo="Uma jornada contínua: quem começa como chanich se torna protagonista da própria formação e passa a educar as próximas gerações." %}
+
+<div class="container pagina-com-sumario">
+  {% include "includes/sumario.html" with itens=sumario %}
+
+  <div class="pagina__corpo">
+    <section class="secao" id="shichavot-tzeirot">
+      <h2>Shichavot Tzeirot</h2>
+      {% include "includes/secao.html" with bloco=blocos.st_intro nivel=3 %}
+    </section>
+
+    <section class="secao" id="shichavot-bogrot">
+      <h2>Shichavot Bogrot</h2>
+      {% include "includes/secao.html" with bloco=blocos.sb_intro nivel=3 %}
+      {% include "includes/secao.html" with bloco=blocos.sb_hagshem nivel=3 id="projeto-hagshem" %}
+
+      <h3>{{ blocos.sb_tochniot.titulo|default:"Temas das tochniot" }}</h3>
+      {% if blocos.sb_tochniot.texto %}<div class="texto">{{ blocos.sb_tochniot.texto|com_glossario }}</div>{% endif %}
+      <ol class="jornada">
+        {% for tochnit in tochniot %}
+          <li class="jornada__etapa">
+            <h4>{{ tochnit.nome }}</h4>
+            <p>{{ tochnit.temas|com_glossario_inline }}</p>
+          </li>
+        {% endfor %}
+        <li class="jornada__etapa jornada__etapa--fim">
+          <h4>Shnat e Bagrut</h4>
+          <p>Um ano de formação em Israel e, na volta, a atuação como madrich na gestão do snif.</p>
+        </li>
+      </ol>
+      {% if blocos.sb_tochniot_fecho.texto %}<div class="texto">{{ blocos.sb_tochniot_fecho.texto|com_glossario }}</div>{% endif %}
+    </section>
+
+    {% url 'movimento:atividades' as url_proximo %}
+    {% include "includes/proximo.html" with texto="Como isso acontece na prática?" rotulo="Conheça as atividades" url=url_proximo %}
+  </div>
+</div>
+{% endblock %}

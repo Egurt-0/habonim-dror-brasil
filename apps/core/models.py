@@ -39,7 +39,7 @@ class Topico(models.Model):
     link = models.CharField(
         "link do Saiba mais",
         max_length=200,
-        help_text="Caminho interno, ex.: /bases/#pilares",
+        help_text="Caminho interno, ex.: /quem-somos/#pilares",
         validators=[VALIDADOR_LINK_INTERNO],
     )
     ordem = models.PositiveSmallIntegerField("ordem", default=0)

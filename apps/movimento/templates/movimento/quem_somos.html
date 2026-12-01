@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load glossario %}
+
+{% block titulo %}Quem somos{% endblock %}
+
+{% block conteudo %}
+{% include "includes/cabecalho_pagina.html" with pagina="quem-somos" sobretitulo="1 · Quem somos" titulo="Quem somos e no que acreditamos" subtitulo="Uma rede nacional de educação judaica não formal, com {anos} anos de história no Brasil." %}
+
+<div class="container pagina-com-sumario">
+  {% include "includes/sumario.html" with itens=sumario %}
+
+  <div class="pagina__corpo">
+    <section class="secao" id="o-habonim-dror">
+      <h2>O Habonim Dror</h2>
+      {% if blocos.quem_somos.texto %}<div class="texto">{{ blocos.quem_somos.texto|com_glossario }}</div>{% endif %}
+
+      <h3 id="hoje">{{ blocos.dror_hoje.titulo|default:"Dror no Brasil hoje" }}</h3>
+      {% include "includes/numeros.html" %}
+      <h4>Os {{ snifim|length }} snifim</h4>
+      <ul class="lista-snifim">
+        {% for snif in snifim %}<li><a href="{{ snif.get_absolute_url }}">{{ snif.nome }} <span class="lista-snifim__uf">{{ snif.estado }}</span></a></li>{% endfor %}
+      </ul>
+      {% if blocos.dror_hoje.texto %}<div class="texto destaque">{{ blocos.dror_hoje.texto|com_glossario }}</div>{% endif %}
+      {% if blocos.rede_internacional.texto %}
+        <h3>{{ blocos.rede_internacional.titulo }}</h3>
+        <div class="texto">{{ blocos.rede_internacional.texto|com_glossario }}</div>
+      {% endif %}
+    </section>
+
+    <section class="secao" id="historia">
+      <h2>História</h2>
+      {% if blocos.historia.texto %}<div class="texto">{{ blocos.historia.texto|com_glossario }}</div>{% endif %}
+      <ol class="linha-do-tempo" aria-label="Fundação dos snifim">
+        {% for ano, snifim_do_ano in linha_do_tempo %}
+          <li>
+            <span class="linha-do-tempo__ano">{{ ano }}</span>
+            <span class="linha-do-tempo__item">{% for snif in snifim_do_ano %}<a href="{{ snif.get_absolute_url }}">{{ snif.nome }}</a>{% if not forloop.last %} e {% endif %}{% endfor %}</span>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+
+    <section class="secao" id="ideologia">
+      <h2>Ideologia</h2>
+      {% include "includes/secao.html" with bloco=blocos.ideologia_em_movimento nivel=3 %}
+      <h3 id="pilares">{{ blocos.pilares_intro.titulo|default:"Os quatro pilares" }}</h3>
+      <div class="pilares">
+        {% for pilar in pilares %}
+          <article class="pilar" id="{{ pilar.slug }}">
+            <h4>{{ pilar.nome }}{% if pilar.subtitulo %} <span class="pilar__sub">{{ pilar.subtitulo }}</span>{% endif %}</h4>
+            <p class="pilar__resumo">{{ pilar.resumo }}</p>
+            <details>
+              <summary>Ler mais sobre {{ pilar.nome }}</summary>
+              <div class="texto">{{ pilar.texto|com_glossario }}</div>
+            </details>
+          </article>
+        {% endfor %}
+      </div>
+      {% if blocos.pilares_intro.texto %}<div class="texto">{{ blocos.pilares_intro.texto|com_glossario }}</div>{% endif %}
+    </section>
+
+    <section class="secao" id="base-pedagogica">
+      <h2>Base pedagógica</h2>
+      {% if blocos.tora_educativa.texto %}<div class="texto">{{ blocos.tora_educativa.texto|com_glossario }}</div>{% endif %}
+      {% if referencias %}
+        <p>Entre as principais referências estão:</p>
+        <dl class="referencias">
+          {% for ref in referencias %}
+            <div>
+              <dt>{{ ref.nome }}</dt>
+              <dd>{{ ref.descricao|com_glossario }}</dd>
+            </div>
+          {% endfor %}
+        </dl>
+      {% endif %}
+      {% if blocos.tora_educativa_objetivo.texto %}<div class="texto">{{ blocos.tora_educativa_objetivo.texto|com_glossario }}</div>{% endif %}
+    </section>
+
+    {% url 'movimento:processo_educativo' as url_proximo %}
+    {% include "includes/proximo.html" with texto="Como é a jornada de quem participa?" rotulo="Conheça o processo educativo" url=url_proximo %}
+  </div>
+</div>
+{% endblock %}

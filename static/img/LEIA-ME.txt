@@ -16,10 +16,13 @@ Formatos aceitos: .jpg .jpeg .png .webp (logos tambem .svg)
 3) FOTO DE CADA TOPICO DA HOME  ->  img/topicos/<nome>.jpg
    quem-somos  pilares  historia  shichavot-tzeirot  shichavot-bogrot
    shnat  kehila-hd  contribua  snifim
+   (o nome do arquivo continua o mesmo mesmo quando o titulo do card muda:
+   "pilares" e o card Ideologia; "contribua" e o card Participe)
    Ideal: 900x1100 (vertical), menos de 300 KB.
 
 4) FOTO DO TOPO DE CADA PAGINA  ->  img/paginas/<nome>.jpg
-   bases  shichavot-tzeirot  shichavot-bogrot  kehila-hd  glossario  quero-saber-mais
+   quem-somos  processo-educativo  atividades  kehila-hd  participe  glossario
+   quero-saber-mais
    privacidade
    snifim  (topo da lista e de todo snif que ainda nao tem foto de capa)
    Ideal: 1920x800, menos de 400 KB.

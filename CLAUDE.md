@@ -356,7 +356,7 @@ Na máquina de desenvolvimento atual, o Postgres 18 roda na porta **5433** (o 16
 - **Revisão do cliente (dez/2026)**: Google Doc "Revisão do site", com novo esqueleto (Quem somos,
   Processo educativo, Atividades, Snifim, Kehilá HD, Participe). Ordem combinada, um pull
   request por item: 1) Início e rodapé ✔; 2) novo esqueleto + redirecionamento das URLs
-  antigas; 3) Quem somos; 4) Processo educativo; 5) Atividades; 6) Kehilá HD; 7) Participe;
+  antigas ✔; 3) Quem somos; 4) Processo educativo; 5) Atividades; 6) Kehilá HD; 7) Participe;
   8) Quero saber mais; 9) fotos e infográficos (em HTML/CSS, não imagem).
 - **Entrada**: `apps/contas/services.py` guarda na sessão a escolha "continuar sem login";
   `ja_escolheu_entrada` fica disponível em todo template via `apps.core.context_processors.site`.
@@ -380,12 +380,21 @@ Na máquina de desenvolvimento atual, o Postgres 18 roda na porta **5433** (o 16
   Foto trocada, removida ou excluída (também em cascata, ao excluir o snif) tem o arquivo
   apagado da `media/` depois do commit (`services.py` + `signals.py`).
 
-URLs atuais: `/`, `/bases/`, `/shichavot-tzeirot/`, `/shichavot-bogrot/`, `/kehila-hd/`,
-`/snifim/`, `/snifim/<slug>/`, `/glossario/`, `/privacidade/`, `/quero-saber-mais/`, `/contas/entrar/`,
+URLs atuais: `/`, `/quem-somos/`, `/processo-educativo/`, `/atividades/`, `/kehila-hd/`,
+`/participe/`, `/snifim/`, `/snifim/<slug>/`, `/glossario/`, `/privacidade/`, `/quero-saber-mais/`, `/contas/entrar/`,
 `/contas/sair/`, `/contas/sem-login/`, `/contas/cadastro/`, `/contas/ativar/<uid>/<token>/`,
 `/contas/senha/esqueci/`, `/contas/senha/redefinir/<uid>/<token>/`, `/contas/senha/trocar/`,
 `/contas/meus-dados/` (+ `baixar/` e `excluir/`)
 e o admin no endereço definido em `DJANGO_ADMIN_URL` (ver `.env`).
+**Endereços antigos redirecionam com 301** (`apps/movimento/urls.py`): `/bases/` → `/quem-somos/`,
+`/shichavot-tzeirot/` e `/shichavot-bogrot/` → `/processo-educativo/#…`. Nunca remover: já foram
+compartilhados no Instagram e indexados no Google. Página que mudar de endereço entra na lista.
+- **Páginas institucionais** (`apps/movimento/views.py`): todas com menu lateral "Nesta página"
+  (`includes/sumario.html`, itens montados na view; seção de bloco vazio sai do menu também),
+  seções com `id` fixo (âncoras usadas nos cards da home) e chamada para a página seguinte no
+  fim (`includes/proximo.html`). `includes/secao.html` aceita `nivel=3` (bloco dentro de outra
+  seção) e `sem_titulo`. O menu do topo tem 8 itens: abaixo de **1240px** vira o botão "Menu"
+  (mesmo valor no CSS e no `<noscript>` do `base.html`).
 Também `/sitemap.xml` (páginas de `PAGINAS_DO_SITEMAP` em `apps/core/views.py` + snifim ativos;
 **página pública nova entra nessa lista**) e `/robots.txt` (bloqueia `/contas/`; **nunca listar
 o admin** nele, o arquivo é público). Erros: `templates/404.html` e `templates/500.html` (este
@@ -403,6 +412,12 @@ sem `extends`, porque o 500 roda sem request nem context processors).
 Fonte: `Material HDBR.pdf` (material de divulgação, outubro de 2026).
 
 ### Estrutura de páginas
+
+**Substituída pela revisão do cliente (dez/2026):** Início · Quem somos (O Habonim Dror,
+História, Ideologia, Base pedagógica) · Processo educativo (Jornada pedagógica, Shichavot
+Tzeirot, Shichavot Bogrot) · Atividades (Sábados, Machanot locais, Machanot centrais, Shnat) ·
+Snifim · Kehilá HD (Formação de liderança, Nossas Kehilot, Casa de Cultura Nacional, Dror Ontem
+e Hoje, Censo) · Participe · Glossário · Quero saber mais. Estrutura original, para referência:
 
 1. **Bases**: quem somos; os 4 pilares; ideologia em movimento; história; Torá Educativa; Dror
    no Brasil hoje; parceiros (kehilot e CCHDs)

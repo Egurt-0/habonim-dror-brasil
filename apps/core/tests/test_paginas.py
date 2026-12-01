@@ -6,10 +6,11 @@ from apps.core.selectors import blocos
 
 PAGINAS = [
     ("core:home", "Habonim Dror Brasil"),
-    ("movimento:bases", "Os quatro pilares"),
-    ("movimento:st", "Sábados de atividade"),
-    ("movimento:sb", "Magshimim"),
-    ("movimento:kehila", "Vinho Guefen"),
+    ("movimento:quem_somos", "Os quatro pilares"),
+    ("movimento:processo_educativo", "Magshimim"),
+    ("movimento:atividades", "Sábados de atividade"),
+    ("movimento:kehila", "Nossas Kehilot"),
+    ("movimento:participe", "Vinho Guefen"),
     ("glossario:lista", "Núcleo local do movimento"),
     ("snifim:saber_mais", "Fortaleza"),
     ("contas:entrar", "Entrar"),
@@ -46,22 +47,21 @@ def test_bloco_inexistente_nao_quebra():
 
 @pytest.mark.django_db
 def test_tochniot_sem_paragrafo_aninhado(client):
-    html = client.get(reverse("movimento:sb")).content.decode()
+    html = client.get(reverse("movimento:processo_educativo")).content.decode()
     assert "<p><p>" not in html.replace("\n", "").replace(" ", "")
 
 
 @pytest.mark.django_db
 def test_rotulos_dos_numeros_tem_glossario(client):
-    html = client.get(reverse("movimento:bases")).content.decode()
+    html = client.get(reverse("movimento:quem_somos")).content.decode()
     assert '<span class="numero__rotulo"><a class="termo" href="/glossario/#chaver"' in html
 
 
 @pytest.mark.django_db
-def test_secao_vazia_em_bases_nao_deixa_titulo_vazio(client):
+def test_secao_vazia_em_quem_somos_nao_deixa_titulo_vazio(client):
     BlocoTexto.objects.filter(chave__in=["quem_somos", "historia", "parceiros"]).delete()
-    html = client.get(reverse("movimento:bases")).content.decode()
-    assert "<h2></h2>" not in html
-    assert 'href="#quem-somos"' not in html
+    html = client.get(reverse("movimento:quem_somos")).content.decode()
+    assert "<h2></h2>" not in html and "<h3></h3>" not in html
     assert "<h2>História</h2>" in html
 
 
@@ -70,14 +70,14 @@ def test_contagem_de_snifim_vem_do_banco(client):
     from apps.snifim.models import Snif
 
     Snif.objects.filter(slug="manaus").update(ativo=False)
-    html = client.get(reverse("movimento:bases")).content.decode()
+    html = client.get(reverse("movimento:quem_somos")).content.decode()
     assert "Os 9 snifim" in html
 
 
 @pytest.mark.django_db
 def test_slogan_editado_aparece_no_rodape(client):
     BlocoTexto.objects.filter(chave="slogan").update(titulo="Slogan novo.")
-    html = client.get(reverse("movimento:st")).content.decode()
+    html = client.get(reverse("movimento:atividades")).content.decode()
     assert "Slogan novo." in html
 
 
@@ -102,8 +102,8 @@ def test_sem_logos_o_site_continua_funcionando(client, monkeypatch):
 def test_topicos_da_home_com_saiba_mais(client):
     html = client.get(reverse("core:home")).content.decode()
     assert html.count("Saiba mais") >= 9
-    assert 'href="/bases/#pilares"' in html
-    assert 'href="/shichavot-bogrot/#shnat"' in html
+    assert 'href="/quem-somos/#ideologia"' in html
+    assert 'href="/atividades/#shnat"' in html
 
 
 @pytest.mark.django_db
@@ -136,15 +136,15 @@ def test_cabecalho_da_pagina_usa_foto_quando_existe(client, monkeypatch):
     original = imagens.achar
     monkeypatch.setattr(
         "apps.core.imagens.achar",
-        lambda c: "img/paginas/bases.jpg" if c == "img/paginas/bases" else original(c),
+        lambda c: "img/paginas/quem-somos.jpg" if c == "img/paginas/quem-somos" else original(c),
     )
-    html = client.get(reverse("movimento:bases")).content.decode()
-    assert "url('/static/img/paginas/bases.jpg')" in html
+    html = client.get(reverse("movimento:quem_somos")).content.decode()
+    assert "url('/static/img/paginas/quem-somos.jpg')" in html
 
 
 @pytest.mark.django_db
-def test_linha_do_tempo_na_pagina_bases(client):
-    html = client.get(reverse("movimento:bases")).content.decode()
+def test_linha_do_tempo_na_pagina_quem_somos(client):
+    html = client.get(reverse("movimento:quem_somos")).content.decode()
     assert "1945" in html and "2013" in html
 
 
@@ -173,22 +173,10 @@ def test_paginas_mostram_a_idade_atual_e_nao_o_marcador(client):
     from apps.core.movimento import anos_de_movimento
 
     anos = anos_de_movimento()
-    for url in ["/", "/bases/"]:
+    for url in ["/", "/quem-somos/"]:
         html = client.get(url).content.decode()
         assert "{anos}" not in html
         assert f"{anos} anos" in html
-
-
-@pytest.mark.django_db
-def test_shichavot_ficam_juntas_num_submenu(client):
-    html = client.get("/shichavot-bogrot/").content.decode()
-    topo = html.split('id="menu-principal"')[1].split("</nav>")[0]
-    assert "menu__grupo menu__grupo--atual" in topo
-    assert 'aria-controls="submenu-3"' in topo
-    assert '<a href="/shichavot-tzeirot/">Tzeirot (ST)</a>' in topo
-    assert '<a href="/shichavot-bogrot/" aria-current="page">Bogrot (SB)</a>' in topo
-    rodape = html.split('aria-label="Rodapé"')[1]
-    assert "Shichavot Tzeirot (ST)" in rodape and "Shichavot Bogrot (SB)" in rodape
 
 
 @pytest.mark.django_db

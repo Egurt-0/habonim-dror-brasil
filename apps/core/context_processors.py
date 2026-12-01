@@ -30,21 +30,18 @@ def _item(rotulo, url, request):
 
 
 def menu(request):
-    """Menu do topo (e do rodapé). Item com "filhos" vira submenu: o rótulo abre a lista."""
-    shichavot = [
-        _item("Tzeirot (ST)", reverse("movimento:st"), request),
-        _item("Bogrot (SB)", reverse("movimento:sb"), request),
-    ]
+    """Menu do topo (e do rodapé), no esqueleto da revisão do cliente (dez/2026).
+
+    Item com "filhos" vira submenu (o rótulo abre a lista); hoje nenhum usa.
+    """
     return [
         _item("Início", reverse("core:home"), request),
-        _item("Bases", reverse("movimento:bases"), request),
-        {
-            "rotulo": "Shichavot",
-            "filhos": shichavot,
-            "atual": any(filho["atual"] for filho in shichavot),
-        },
-        _item("Kehilá HD", reverse("movimento:kehila"), request),
+        _item("Quem somos", reverse("movimento:quem_somos"), request),
+        _item("Processo educativo", reverse("movimento:processo_educativo"), request),
+        _item("Atividades", reverse("movimento:atividades"), request),
         _item("Snifim", reverse("snifim:lista"), request),
+        _item("Kehilá HD", reverse("movimento:kehila"), request),
+        _item("Participe", reverse("movimento:participe"), request),
         _item("Glossário", reverse("glossario:lista"), request),
     ]
 
