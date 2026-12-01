@@ -6,14 +6,24 @@
 {% block conteudo %}
 {% include "includes/cabecalho_pagina.html" with pagina="quero-saber-mais" sobretitulo="Contato" titulo=blocos.saber_mais_intro.titulo|default:"Quero saber mais" %}
 
-<div class="container container--texto">
+<div class="container container--texto saber-mais">
   <div class="texto">{{ blocos.saber_mais_intro.texto|com_glossario }}</div>
 
   <ul class="snifim-contato">
+    {# Primeiro o Instagram nacional (pedido do cliente); some se o bloco estiver vazio. #}
+    {% if instagram_nacional %}
+      <li class="snif-contato snif-contato--nacional">
+        <div>
+          <p class="snif-contato__nome">Habonim Dror Brasil</p>
+          <p class="snif-contato__info">Conta nacional</p>
+        </div>
+        <a class="botao" href="https://www.instagram.com/{{ instagram_nacional }}/" rel="noopener" target="_blank">@{{ instagram_nacional }}</a>
+      </li>
+    {% endif %}
     {% for snif in snifim %}
       <li class="snif-contato">
         <div>
-          <p class="snif-contato__nome"><a href="{{ snif.get_absolute_url }}">{{ snif.nome }}</a></p>
+          <p class="snif-contato__nome"><a href="{{ snif.get_absolute_url }}">Snif {{ snif.nome }}</a></p>
           <p class="snif-contato__info">{% if snif.cidade != snif.nome %}{{ snif.cidade }} · {% endif %}{{ snif.estado }} · desde {{ snif.ano_fundacao }}</p>
         </div>
         {% if snif.instagram %}

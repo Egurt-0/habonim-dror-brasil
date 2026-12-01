@@ -42,7 +42,11 @@ def test_instagram_preenchido_vira_link(client):
 @pytest.mark.parametrize("url", ["/snifim/", "/quero-saber-mais/", "/quem-somos/"])
 def test_curitiba_aparece_primeiro_nas_listas(client, url):
     html = client.get(url).content.decode()
-    posicoes = {nome: html.find(f">{nome}") for nome in ["Curitiba", "Bahia", "Belo Horizonte"]}
+    # No Quero saber mais o nome vem como "Snif Curitiba".
+    posicoes = {
+        nome: max(html.find(f">{nome}"), html.find(f">Snif {nome}"))
+        for nome in ["Curitiba", "Bahia", "Belo Horizonte"]
+    }
     assert all(p >= 0 for p in posicoes.values()), posicoes
     assert posicoes["Curitiba"] < posicoes["Bahia"] < posicoes["Belo Horizonte"]
 

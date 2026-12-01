@@ -380,7 +380,7 @@ Na máquina de desenvolvimento atual, o Postgres 18 roda na porta **5433** (o 16
   Processo educativo, Atividades, Snifim, Kehilá HD, Participe). Ordem combinada, um pull
   request por item: 1) Início e rodapé ✔; 2) novo esqueleto + redirecionamento das URLs
   antigas ✔; 3) Quem somos ✔; 4) Processo educativo ✔; 5) Atividades ✔; 6) Kehilá HD ✔; 7) Participe;
-  8) Quero saber mais; 9) fotos e infográficos (em HTML/CSS, não imagem).
+  8) Quero saber mais ✔; 9) fotos e infográficos (em HTML/CSS, não imagem).
 - **Entrada**: `apps/contas/services.py` guarda na sessão a escolha "continuar sem login";
   `ja_escolheu_entrada` fica disponível em todo template via `apps.core.context_processors.site`.
 - Templates de cada app ficam em `apps/<app>/templates/<app>/`; os compartilhados, em
@@ -485,8 +485,8 @@ principalmente via **bolsas**. O objetivo é que nenhum jovem deixe de ir a uma 
 Shnat por questão financeira.
 
 ### Pendências de conteúdo (usar placeholder até chegar)
-- Instagram da conta nacional e link do site oficial (os dos 10 snifim já estão na
-  migration `snifim/0005_instagram_dos_snifim.py`)
+- ~~Instagram da conta nacional~~: @habonim_dror_brasil (bloco `instagram_nacional`); aparece no
+  rodapé, nas machanot centrais e em primeiro no Quero saber mais
 - História, fotos e foto da Bagrut de cada snif
 - 3 depoimentos (ex-chaver, madrich atual, kehilá parceira)
 - Texto e mecanismo do **Censo**

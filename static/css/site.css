@@ -470,6 +470,9 @@ details[open] summary { margin-bottom: 1rem; }
 .termo:hover .termo__definicao, .termo:focus-visible .termo__definicao, .termo.ativo .termo__definicao { opacity: 1; visibility: visible; }
 
 /* Quero saber mais */
+/* Quero saber mais: respiro entre a faixa vermelha do topo e o texto (pedido do cliente). */
+.saber-mais { padding-top: 3.5rem; }
+.saber-mais > .texto { font-size: 1.1rem; }
 .snifim-contato { list-style: none; padding: 0; margin: 2.5rem 0; display: grid; border-top: 2px solid var(--texto); }
 .snif-contato { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--borda); }
 .snif-contato__nome { font-weight: 900; margin: 0; font-size: 1.15rem; text-transform: uppercase; letter-spacing: -0.01em; }
@@ -477,6 +480,13 @@ details[open] summary { margin-bottom: 1rem; }
 .snif-contato__breve { font-size: 0.75rem; color: var(--texto-suave); text-transform: uppercase; letter-spacing: 0.1em; }
 .snif-contato__nome a { color: inherit; text-decoration: none; }
 .snif-contato__nome a:hover { color: var(--vermelho); }
+/* A conta nacional abre a lista, com fundo claro para se destacar dos snifim. */
+.snif-contato--nacional { background: var(--vermelho-claro); padding-left: 1rem; padding-right: 1rem; }
+@media (max-width: 600px) {
+  /* No celular, o botão do Instagram vai para baixo do nome (os @ longos não cabem ao lado). */
+  .snif-contato { flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+  .snif-contato .botao { white-space: normal; word-break: break-all; }
+}
 .slogan { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 900; color: var(--vermelho); text-align: center; text-transform: uppercase; line-height: 1.1; margin: 4rem 0; text-wrap: balance; }
 
 /* Snifim: lista (reaproveita a grade de tópicos) e página de cada snif */
