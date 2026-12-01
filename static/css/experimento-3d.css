@@ -1,0 +1,156 @@
+/* ==========================================================================
+   EXPERIMENTO 3D (branch experimento/3d) — NÃO é o visual oficial do site.
+   Camada por cima do site.css: escuro por padrão, tipografia limpa, botões em pílula e a
+   capa com uma cena isométrica em CSS 3D (sem biblioteca, sem imagem gerada).
+   Referência visual escolhida pelo dono do projeto; cores trocadas para o vermelho do Dror.
+   ========================================================================== */
+
+:root {
+  --x3d-linha: rgb(255 255 255 / 0.55);
+  --x3d-linha-fraca: rgb(255 255 255 / 0.14);
+  --x3d-peca: #0d0a0b;
+  --x3d-vinho: #5c0d12;  /* vermelho escuro da peça central */
+  --x3d-brilho: rgb(218 34 30 / 0.55);
+}
+
+/* --- Base escura e topo mais leve, como na referência --- */
+body { background: #090707; }
+.topo { background: rgb(9 7 7 / 0.82); backdrop-filter: blur(10px); border-bottom-color: rgb(255 255 255 / 0.08); }
+.menu__acoes .botao { border-radius: 999px; background: transparent; border-color: rgb(255 255 255 / 0.6); color: var(--texto); }
+.menu__acoes .botao:hover { background: var(--vermelho); border-color: var(--vermelho); color: var(--branco); }
+
+/* Botões em pílula */
+.x3d-pilula {
+  display: inline-flex; align-items: center; justify-content: center; padding: 0.85rem 1.6rem;
+  border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.35); color: var(--texto);
+  font-weight: 600; font-size: 0.95rem; text-decoration: none; transition: background 0.25s, color 0.25s, border-color 0.25s, transform 0.25s;
+}
+.x3d-pilula:hover { border-color: var(--texto); transform: translateY(-1px); color: var(--texto); }
+.x3d-pilula--cheia { background: var(--texto); border-color: var(--texto); color: #0d0a0b; }
+.x3d-pilula--cheia:hover { background: var(--vermelho); border-color: var(--vermelho); color: var(--branco); }
+
+/* --- Capa --- */
+.x3d-hero { position: relative; overflow: hidden; padding: clamp(3rem, 8vw, 6rem) 0 clamp(2rem, 6vw, 4rem); }
+.x3d-hero::before { /* brilho vermelho atrás da peça central */
+  content: ""; position: absolute; right: 8%; top: 18%; width: 46vw; height: 46vw; max-width: 700px; max-height: 700px;
+  background: radial-gradient(circle, rgb(218 34 30 / 0.22) 0%, transparent 62%); pointer-events: none;
+}
+.x3d-hero__grade { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: 2rem; }
+.x3d-hero__grade > * { min-width: 0; }  /* a cena (600px) não pode alargar a coluna do texto */
+.x3d-hero__titulo {
+  font-size: clamp(2.8rem, 6.5vw, 5.4rem); line-height: 0.98; letter-spacing: -0.035em; font-weight: 700;
+  margin: 0 0 1.5rem; text-transform: none; color: var(--texto);
+}
+.x3d-hero__sub { font-size: clamp(1rem, 1.6vw, 1.15rem); line-height: 1.6; color: var(--texto-suave); max-width: 44ch; margin: 0 0 2rem; }
+.x3d-hero__acoes { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+/* --- Cena isométrica --- */
+.x3d-cena { position: relative; height: 620px; display: grid; place-items: center; perspective: 2400px; }
+.x3d-plano {
+  position: relative; width: 600px; height: 600px; transform-style: preserve-3d;
+  transform: rotateX(58deg) rotateZ(-42deg) rotateX(var(--inclina-x, 0deg)) rotateZ(var(--gira, 0deg));
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.x3d-chao { /* grade pontilhada do chão */
+  position: absolute; inset: -40px; border-radius: 8px;
+  background-image:
+    linear-gradient(var(--x3d-linha-fraca) 1px, transparent 1px),
+    linear-gradient(90deg, var(--x3d-linha-fraca) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(circle at 50% 50%, #000 35%, transparent 72%);
+}
+.x3d-fio { /* linha tracejada no chão, do centro (x1,y1) até a peça (x2,y2) */
+  position: absolute; left: var(--x1); top: var(--y1); height: 0; border-top: 1px dashed var(--x3d-linha);
+  width: calc(hypot(var(--x2) - var(--x1), var(--y2) - var(--y1)));
+  transform-origin: 0 0; transform: rotate(atan2(calc(var(--y2) - var(--y1)), calc(var(--x2) - var(--x1))));
+  opacity: 0.55;
+}
+
+/* Peça central: três camadas empilhadas, topo vinho com a estrela oficial */
+.x3d-centro { position: absolute; left: 215px; top: 215px; width: 170px; height: 170px; transform-style: preserve-3d; }
+.x3d-centro__camada {
+  position: absolute; inset: 0; border: 1.5px solid var(--x3d-linha); background: var(--x3d-peca);
+  transform: translateZ(calc(var(--z) * 22px)); transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.x3d-centro__camada:nth-child(1) { inset: -14px; }
+.x3d-centro__camada:nth-child(2) { inset: -6px; }
+.x3d-centro__topo {
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 45%, #8e141a 0%, var(--x3d-vinho) 60%, #2a0507 100%);
+  border-color: rgb(255 255 255 / 0.75); box-shadow: 0 0 60px var(--x3d-brilho), inset 0 0 30px rgb(0 0 0 / 0.45);
+}
+.x3d-centro__semel { width: 68%; height: auto; transform: rotateZ(42deg); filter: drop-shadow(0 0 10px rgb(255 255 255 / 0.25)); }
+.x3d-cena:hover .x3d-centro__camada { transform: translateZ(calc(var(--z) * 30px)); }
+
+/* Caixas empilhadas (links) */
+.x3d-caixa {
+  position: absolute; left: var(--px); top: var(--py); width: 120px; height: 84px; transform-style: preserve-3d;
+  color: var(--texto); text-decoration: none; outline: none;
+}
+.x3d-caixa__lado, .x3d-caixa__topo {
+  position: absolute; inset: 0; border: 1.5px solid var(--x3d-linha); background: var(--x3d-peca);
+  transform: translateZ(calc(var(--z) * 5px)); transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.3s, box-shadow 0.3s;
+}
+.x3d-caixa__lado { border-color: rgb(255 255 255 / 0.32); }
+.x3d-caixa__topo { display: grid; place-items: center; }
+.x3d-caixa:hover .x3d-caixa__lado, .x3d-caixa:focus-visible .x3d-caixa__lado { transform: translateZ(calc(var(--z) * 5px + 22px)); }
+.x3d-caixa:hover .x3d-caixa__topo, .x3d-caixa:focus-visible .x3d-caixa__topo {
+  transform: translateZ(calc(var(--z) * 5px + 22px)); border-color: var(--vermelho); box-shadow: 0 0 30px var(--x3d-brilho);
+}
+
+/* Placas (links) */
+.x3d-placa {
+  position: absolute; left: var(--px); top: var(--py); width: 190px; height: 56px;
+  display: flex; align-items: center; gap: 0.75rem; padding: 0 0.9rem;
+  border: 1.5px solid var(--x3d-linha); background: var(--x3d-peca); color: var(--texto); text-decoration: none;
+  transform: translateZ(8px); box-shadow: -6px 6px 0 -1px var(--x3d-peca), -6px 6px 0 0 var(--x3d-linha);
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.3s, box-shadow 0.3s; outline: none;
+}
+.x3d-placa:hover, .x3d-placa:focus-visible { transform: translateZ(26px); border-color: var(--vermelho); }
+.x3d-placa__icone { width: 26px; height: 26px; flex-shrink: 0; border: 1.5px solid var(--x3d-linha); background: linear-gradient(135deg, var(--x3d-vinho), #1a0405); }
+
+.x3d-rotulo { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+.x3d-caixa__topo .x3d-rotulo { font-size: 0.68rem; white-space: normal; text-align: center; line-height: 1.2; padding: 0 0.4rem; }
+
+/* Pílulas com números */
+.x3d-numero {
+  position: absolute; left: calc(330px + var(--i) * 75px); top: calc(600px - var(--i) * 60px);
+  padding: 0.5rem 1.1rem; border-radius: 999px; border: 1.5px solid var(--x3d-linha); background: var(--x3d-peca);
+  color: var(--texto-suave); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  white-space: nowrap; transform: translateZ(10px);
+}
+
+/* Nós com arco girando */
+.x3d-no { position: absolute; left: var(--px); top: var(--py); width: 34px; height: 34px; border: 1.5px solid var(--x3d-linha); background: var(--x3d-peca); display: grid; place-items: center; transform: translateZ(6px); }
+.x3d-no__arco { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid transparent; border-top-color: var(--vermelho); border-right-color: var(--vermelho); animation: x3d-gira 1.6s linear infinite; }
+@keyframes x3d-gira { to { transform: rotate(360deg); } }
+
+/* Entrada: as peças "pousam" na cena, uma depois da outra */
+@keyframes x3d-pousa { from { opacity: 0; translate: 0 0 120px; } to { opacity: 1; translate: 0 0 0; } }
+.x3d-centro, .x3d-caixa, .x3d-placa, .x3d-numero, .x3d-no { animation: x3d-pousa 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.x3d-caixa:nth-of-type(1) { animation-delay: 0.15s; } .x3d-caixa:nth-of-type(2) { animation-delay: 0.25s; } .x3d-caixa:nth-of-type(3) { animation-delay: 0.35s; }
+.x3d-placa { animation-delay: 0.45s; } .x3d-numero { animation-delay: 0.6s; } .x3d-no { animation-delay: 0.7s; }
+.x3d-no { animation: x3d-pousa 0.9s 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* Celular e telas médias: cena embaixo do texto, menor */
+@media (max-width: 1000px) {
+  .x3d-hero__grade { grid-template-columns: 1fr; }
+  .x3d-cena { height: 480px; overflow: hidden; }
+  .x3d-plano { scale: 0.68; translate: -20px -40px; }
+}
+@media (max-width: 520px) {
+  .x3d-cena { height: 340px; margin: 0 -1rem; overflow: hidden; }
+  .x3d-plano { scale: 0.44; translate: -58px -60px; }
+  .x3d-hero__titulo { font-size: clamp(2.4rem, 12vw, 3.2rem); }
+}
+
+/* Quem desliga animações no sistema: tudo parado, sem perder conteúdo */
+@media (prefers-reduced-motion: reduce) {
+  .x3d-centro, .x3d-caixa, .x3d-placa, .x3d-numero, .x3d-no { animation: none; }
+  .x3d-no__arco { animation: none; }
+  .x3d-plano, .x3d-centro__camada, .x3d-caixa__lado, .x3d-caixa__topo, .x3d-placa { transition: none; }
+}
+
+/* Faixa do topo (como a faixa colorida da referência), com o slogan */
+.x3d-faixa { background: var(--vermelho); color: var(--branco); text-align: center; font-size: 0.85rem; font-weight: 600; padding: 0.55rem 1rem; letter-spacing: 0.01em; }
+.x3d-faixa a { color: inherit; text-underline-offset: 3px; }

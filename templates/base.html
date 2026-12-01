@@ -1,5 +1,5 @@
 {% load static layout %}<!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="escuro">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,7 +25,10 @@
   <script>try{var t=localStorage.getItem("tema");if(t==="claro"||t==="escuro")document.documentElement.dataset.tema=t}catch(e){}</script>
   {% if logos.icone %}<link rel="icon" href="{% static logos.icone %}">{% endif %}
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {# EXPERIMENTO 3D: camada visual por cima do CSS normal (só nesta branch). #}
+  <link rel="stylesheet" href="{% static 'css/experimento-3d.css' %}">
   <script src="{% static 'js/site.js' %}" defer></script>
+  <script src="{% static 'js/experimento-3d.js' %}" defer></script>
   <noscript><style>
     /* Sem JavaScript o botão "Menu" não funciona: no celular, o menu fica sempre aberto. */
     .topo__menu-botao { display: none !important; }
@@ -39,6 +42,9 @@
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  {# EXPERIMENTO 3D: faixa do topo com o slogan. #}
+  <div class="x3d-faixa">{{ slogan }} <a href="{% url 'snifim:saber_mais' %}">Encontre seu snif →</a></div>
 
   <header class="topo">
     <div class="topo__barra container">

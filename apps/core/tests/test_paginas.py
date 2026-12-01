@@ -86,7 +86,8 @@ def test_logos_oficiais_aparecem(client):
     html = client.get(reverse("core:home")).content.decode()
     assert 'class="marca__semel marca__semel--claro" src="/static/img/logos/semel.png"' in html
     assert '<link rel="icon" href="/static/img/logos/semel-circulo.png">' in html
-    assert 'class="hero__semel" src="/static/img/logos/semel-branco.png"' in html
+    # EXPERIMENTO 3D: a estrela branca da capa fica sobre a peça central da cena.
+    assert 'class="x3d-centro__semel" src="/static/img/logos/semel-branco.png"' in html
     assert 'class="chamada__logo" src="/static/img/logos/logo-completo.png"' in html
 
 
@@ -120,6 +121,7 @@ def test_topico_sem_foto_fica_vermelho_e_com_foto_usa_imagem(client, monkeypatch
     assert "topico--sem-foto" in html
 
 
+@pytest.mark.skip(reason="EXPERIMENTO 3D: a capa com a cena isométrica não usa as fotos de fundo")
 @pytest.mark.django_db
 def test_fotos_de_fundo_da_home(client, monkeypatch):
     fotos = ["img/fundos/a.jpg", "img/fundos/b.jpg"]

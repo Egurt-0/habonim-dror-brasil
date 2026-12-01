@@ -1,3 +1,7 @@
+> **⚠️ BRANCH `experimento/3d`: EXPERIMENTO de visual 3D, não é o site oficial.** Ver
+> `EXPERIMENTO-3D.md`. Nunca fazer merge na `main` sem o dono do projeto decidir. Mudanças de
+> conteúdo/backend vão na `main` (e depois são trazidas para cá), não aqui.
+
 # Habonim Dror Brasil — site
 
 Site do **Habonim Dror Brasil (HDBR)**, movimento juvenil judaico (tnuá) sionista socialista,

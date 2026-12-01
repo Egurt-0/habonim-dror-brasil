@@ -1,0 +1,45 @@
+# ⚠️ EXPERIMENTO 3D — não é o site oficial
+
+Esta branch (`experimento/3d`) testa um visual novo, escuro e com uma cena 3D isométrica na
+capa, inspirado numa referência escolhida pelo dono do projeto. **Não fazer merge na `main`**
+sem decisão explícita dele. O site oficial continua na `main`, intacto.
+
+## O que muda (só visual)
+
+- Escuro por padrão (o botão de sol/lua ainda troca para o claro).
+- Faixa vermelha no topo com o slogan; botões em pílula.
+- **Capa**: cena isométrica em CSS 3D (sem biblioteca, sem imagem gerada):
+  - no centro, a peça vinho com a **estrela oficial** (`semel-branco.png`);
+  - caixas: Snifim, Processo educativo, Atividades;
+  - placas: Kehilá HD, Participe, Glossário (todas levam à página);
+  - pílulas com os números do banco (anos, snifim, chaverim);
+  - a cena acompanha o mouse de leve; parada para quem desliga animações no sistema.
+- Arquivos: `static/css/experimento-3d.css`, `static/js/experimento-3d.js` e a capa em
+  `apps/core/templates/core/home.html`. **Banco, painel, textos e migrations são os mesmos.**
+- Diferença conhecida: a capa nova não usa as fotos de fundo (`static/img/fundos/`).
+
+## Como rodar no Windows (porta 8001, ao lado do site normal na 8000)
+
+Uma vez só, no terminal, dentro da pasta do projeto original:
+
+```bat
+cd ...\projetos\habonim-dror-brasil
+git fetch
+git worktree add ..\habonim-dror-brasil-3d experimento/3d
+```
+
+Isso cria a pasta `habonim-dror-brasil-3d` ao lado da original, já nesta branch.
+Depois, para rodar: dar dois cliques em **`rodar-experimento.bat`** (ou rodá-lo no terminal)
+e abrir http://127.0.0.1:8001/ . Ele usa o `.venv` e o `.env` da pasta original.
+
+Para comparar, rode o site normal na pasta original (`python manage.py runserver`, porta 8000).
+
+Para atualizar o experimento depois: `git pull` dentro da pasta `habonim-dror-brasil-3d`.
+
+## Para jogar fora
+
+```bat
+cd ...\projetos\habonim-dror-brasil
+git worktree remove ..\habonim-dror-brasil-3d
+git branch -D experimento/3d
+```
