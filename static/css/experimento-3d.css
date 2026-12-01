@@ -127,7 +127,7 @@ body { background: #090707; }
 
 /* Pílulas com números */
 .x3d-numero {
-  position: absolute; left: calc(330px + var(--i) * 75px); top: calc(600px - var(--i) * 60px);
+  position: absolute; left: calc(250px + var(--i) * 72px); top: calc(590px - var(--i) * 62px);
   padding: 0.5rem 1.1rem; border-radius: 999px; border: 1.5px solid var(--x3d-linha); background: var(--x3d-peca);
   color: var(--texto-suave); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
   white-space: nowrap; transform: translateZ(10px);
