@@ -39,7 +39,7 @@ def test_instagram_preenchido_vira_link(client):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("url", ["/snifim/", "/quero-saber-mais/", "/bases/"])
+@pytest.mark.parametrize("url", ["/snifim/", "/quero-saber-mais/", "/quem-somos/"])
 def test_curitiba_aparece_primeiro_nas_listas(client, url):
     html = client.get(url).content.decode()
     posicoes = {nome: html.find(f">{nome}") for nome in ["Curitiba", "Bahia", "Belo Horizonte"]}

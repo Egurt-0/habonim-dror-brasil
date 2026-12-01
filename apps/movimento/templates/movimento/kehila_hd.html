@@ -1,16 +1,35 @@
 {% extends "base.html" %}
+{% load glossario %}
 
 {% block titulo %}Kehilá HD{% endblock %}
 
 {% block conteudo %}
-{% include "includes/cabecalho_pagina.html" with pagina="kehila-hd" sobretitulo="4 · Kehilá HD" titulo="O impacto que vai além da tnuá" subtitulo="Oito décadas formando pessoas que continuam construindo suas comunidades." %}
+{% include "includes/cabecalho_pagina.html" with pagina="kehila-hd" sobretitulo="5 · Kehilá HD" titulo="O impacto que vai além da tnuá" subtitulo="Oito décadas formando pessoas que continuam construindo suas comunidades." %}
 
-<div class="container container--texto">
-  {% include "includes/secao.html" with bloco=blocos.kh_lideranca %}
-  {% include "includes/secao.html" with bloco=blocos.kh_cchds %}
-  {% include "includes/secao.html" with bloco=blocos.kh_importancia %}
-  {% include "includes/secao.html" with bloco=blocos.kh_contribua classe="secao--destaque" id="contribua" %}
-  {% include "includes/secao.html" with bloco=blocos.kh_censo id="censo" %}
-  {% include "includes/secao.html" with bloco=blocos.kh_vinho id="vinho" %}
+<div class="container pagina-com-sumario">
+  {% include "includes/sumario.html" with itens=sumario %}
+
+  <div class="pagina__corpo">
+    {% include "includes/secao.html" with bloco=blocos.kh_lideranca id="formacao-de-lideranca" %}
+
+    <section class="secao" id="kehilot">
+      <h2>Nossas Kehilot</h2>
+      {% if blocos.parceiros.texto %}<div class="texto">{{ blocos.parceiros.texto|com_glossario }}</div>{% endif %}
+      {% if kehilot %}
+        <ul class="lista-kehilot">
+          {% for kehila in kehilot %}
+            <li>{% if kehila.site %}<a href="{{ kehila.site }}" rel="noopener">{{ kehila.nome }}</a>{% else %}{{ kehila.nome }}{% endif %} <span>· {{ kehila.cidade }}</span></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% include "includes/secao.html" with bloco=blocos.cchds_parceiros nivel=3 %}
+    </section>
+
+    {% include "includes/secao.html" with bloco=blocos.kh_cchds id="casa-de-cultura" %}
+    {% include "includes/secao.html" with bloco=blocos.kh_censo id="censo" %}
+
+    {% url 'movimento:participe' as url_proximo %}
+    {% include "includes/proximo.html" with texto="Quer fazer parte dessa construção?" rotulo="Participe" url=url_proximo %}
+  </div>
 </div>
 {% endblock %}

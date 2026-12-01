@@ -76,10 +76,11 @@ def privacidade(request):
 # Páginas públicas que vão para o sitemap (os snifim ativos entram automaticamente).
 PAGINAS_DO_SITEMAP = [
     "core:home",
-    "movimento:bases",
-    "movimento:st",
-    "movimento:sb",
+    "movimento:quem_somos",
+    "movimento:processo_educativo",
+    "movimento:atividades",
     "movimento:kehila",
+    "movimento:participe",
     "snifim:lista",
     "glossario:lista",
     "snifim:saber_mais",

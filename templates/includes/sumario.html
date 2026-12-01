@@ -1,0 +1,8 @@
+{% comment %}
+Menu lateral "Nesta página". Parâmetro: itens, lista de (âncora, rótulo) montada na view.
+{% endcomment %}<nav class="sumario" aria-label="Nesta página">
+  <p class="sumario__titulo">Nesta página</p>
+  <ol>
+    {% for ancora, rotulo in itens %}<li><a href="#{{ ancora }}">{{ rotulo }}</a></li>{% endfor %}
+  </ol>
+</nav>

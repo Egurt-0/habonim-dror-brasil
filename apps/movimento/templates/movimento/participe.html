@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block titulo %}Participe{% endblock %}
+
+{% block conteudo %}
+{% include "includes/cabecalho_pagina.html" with pagina="participe" sobretitulo="6 · Participe" titulo="Participe" subtitulo="O Dror é construído coletivamente." %}
+
+<div class="container pagina-com-sumario">
+  {% include "includes/sumario.html" with itens=sumario %}
+
+  <div class="pagina__corpo">
+    {% include "includes/secao.html" with bloco=blocos.kh_contribua classe="secao--destaque" id="contribua" %}
+    {% include "includes/secao.html" with bloco=blocos.kh_vinho id="vinho" %}
+
+    {% url 'snifim:saber_mais' as url_proximo %}
+    {% include "includes/proximo.html" with texto="Quer conhecer de perto?" rotulo="Encontre seu snif" url=url_proximo %}
+  </div>
+</div>
+{% endblock %}

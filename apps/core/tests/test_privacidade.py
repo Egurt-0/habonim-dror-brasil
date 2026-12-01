@@ -43,7 +43,7 @@ def test_link_para_a_privacidade(client, url):
 @pytest.mark.django_db
 def test_site_nao_carrega_recursos_de_terceiros(client):
     """Sem fontes, scripts ou analytics de fora: o IP do visitante não vai para terceiros."""
-    for url in ["/", "/bases/", "/snifim/recife/", "/privacidade/"]:
+    for url in ["/", "/quem-somos/", "/snifim/recife/", "/privacidade/"]:
         html = client.get(url).content.decode()
         assert 'src="http' not in html
         assert '<link rel="stylesheet" href="http' not in html

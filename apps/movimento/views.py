@@ -1,3 +1,9 @@
+"""Páginas institucionais, no esqueleto da revisão do cliente (dez/2026).
+
+Cada página tem um menu lateral ("Nesta página"). Item de seção que depende de um bloco só
+entra no menu se o bloco tiver texto (bloco vazio não aparece no site).
+"""
+
 from django.shortcuts import render
 
 from apps.core.selectors import blocos
@@ -6,59 +12,94 @@ from apps.snifim.selectors import kehilot_parceiras, linha_do_tempo, snifim_ativ
 from . import selectors
 
 
-def bases(request):
+def _sumario(textos, itens):
+    """itens: (âncora, rótulo, chave do bloco ou None). Sem bloco, o item sempre aparece."""
+    return [(ancora, rotulo) for ancora, rotulo, chave in itens if not chave or textos[chave].texto]
+
+
+def quem_somos(request):
+    textos = blocos(
+        "quem_somos",
+        "dror_hoje",
+        "rede_internacional",
+        "historia",
+        "ideologia_em_movimento",
+        "pilares_intro",
+        "tora_educativa",
+        "tora_educativa_objetivo",
+    )
     contexto = {
-        "blocos": blocos(
-            "quem_somos",
-            "pilares_intro",
-            "ideologia_em_movimento",
-            "historia",
-            "tora_educativa",
-            "tora_educativa_objetivo",
-            "dror_hoje",
-            "rede_internacional",
-            "parceiros",
-            "cchds_parceiros",
-        ),
+        "blocos": textos,
+        "sumario": [
+            ("o-habonim-dror", "O Habonim Dror"),
+            ("historia", "História"),
+            ("ideologia", "Ideologia"),
+            ("base-pedagogica", "Base pedagógica"),
+        ],
+        "numeros": selectors.numeros(),
+        "snifim": snifim_ativos(),
+        "linha_do_tempo": linha_do_tempo(),
         "pilares": selectors.pilares(),
         "referencias": selectors.referencias_pedagogicas(),
-        "numeros": selectors.numeros(),
-        "linha_do_tempo": linha_do_tempo(),
-        "snifim": snifim_ativos(),
-        "kehilot": kehilot_parceiras(),
     }
-    return render(request, "movimento/bases.html", contexto)
+    return render(request, "movimento/quem_somos.html", contexto)
 
 
-def shichavot_tzeirot(request):
-    contexto = {"blocos": blocos("st_intro", "st_sabados", "st_machanot_locais")}
-    return render(request, "movimento/shichavot_tzeirot.html", contexto)
-
-
-def shichavot_bogrot(request):
+def processo_educativo(request):
+    textos = blocos("st_intro", "sb_intro", "sb_hagshem", "sb_tochniot", "sb_tochniot_fecho")
     contexto = {
-        "blocos": blocos(
-            "sb_intro",
-            "sb_hagshem",
-            "sb_tochniot",
-            "sb_tochniot_fecho",
-            "sb_machanot_centrais",
-            "sb_shnat",
-        ),
+        "blocos": textos,
+        "sumario": [
+            ("shichavot-tzeirot", "Shichavot Tzeirot"),
+            ("shichavot-bogrot", "Shichavot Bogrot"),
+        ],
         "tochniot": selectors.tochniot(),
     }
-    return render(request, "movimento/shichavot_bogrot.html", contexto)
+    return render(request, "movimento/processo_educativo.html", contexto)
+
+
+def atividades(request):
+    textos = blocos("st_sabados", "st_machanot_locais", "sb_machanot_centrais", "sb_shnat")
+    contexto = {
+        "blocos": textos,
+        "sumario": _sumario(
+            textos,
+            [
+                ("sabados", "Sábados", "st_sabados"),
+                ("machanot-locais", "Machanot locais", "st_machanot_locais"),
+                ("machanot-centrais", "Machanot centrais", "sb_machanot_centrais"),
+                ("shnat", "Shnat", "sb_shnat"),
+            ],
+        ),
+    }
+    return render(request, "movimento/atividades.html", contexto)
 
 
 def kehila_hd(request):
+    textos = blocos("kh_lideranca", "parceiros", "cchds_parceiros", "kh_cchds", "kh_censo")
     contexto = {
-        "blocos": blocos(
-            "kh_lideranca",
-            "kh_cchds",
-            "kh_importancia",
-            "kh_contribua",
-            "kh_censo",
-            "kh_vinho",
+        "blocos": textos,
+        "sumario": _sumario(
+            textos,
+            [
+                ("formacao-de-lideranca", "Formação de liderança", "kh_lideranca"),
+                ("kehilot", "Nossas Kehilot", None),
+                ("casa-de-cultura", "Casa de Cultura", "kh_cchds"),
+                ("censo", "Censo", "kh_censo"),
+            ],
         ),
+        "kehilot": kehilot_parceiras(),
     }
     return render(request, "movimento/kehila_hd.html", contexto)
+
+
+def participe(request):
+    textos = blocos("kh_contribua", "kh_vinho")
+    contexto = {
+        "blocos": textos,
+        "sumario": _sumario(
+            textos,
+            [("contribua", "Contribua", "kh_contribua"), ("vinho", "Vinho Guefen", "kh_vinho")],
+        ),
+    }
+    return render(request, "movimento/participe.html", contexto)
