@@ -39,7 +39,14 @@ sem decisão explícita dele. O site oficial continua na `main`, intacto.
   - Passar o mouse levanta a peça e acende o contorno em vermelho; clicar dá zoom e abre a
     página; a cena segue o mouse de leve; arcos giram; peças caem e assentam ao abrir.
   - Sem WebGL (ou se algo falhar), fica a cena em CSS abaixo, como reserva.
-  - Para ver erros na própria página: abrir com `?debug3d` no endereço.
+  - Para ver erros na própria página: abrir com `?debug3d` no endereço (e `window.__x3dTempos`
+    no console mostra quanto cada etapa levou).
+  - **Desempenho e qualidade (rodada 8)**: a geometria da logo é calculada uma vez só e com
+    malha leve (12 divisões por curva; antes 48, que travava a página); os arquivos 3D são
+    pré-carregados em paralelo (`modulepreload`); a cena desenha em 1,5x (supersampling) com
+    MSAA; contornos e tracejados são linhas grossas antisserrilhadas (`LineSegments2`);
+    rótulos em 2x; tons `Neutral` (cores fiéis); brilho do chão com dithering (sem anéis).
+    Em produção, o WhiteNoise comprime a Three.js (~4x menor que no servidor de testes).
 - **Capa — a cena em CSS (reserva)** (CSS 3D, sem biblioteca, sem imagem gerada):
   - no centro, a peça vinho com a **estrela oficial** (`semel-branco.png`);
   - caixas: Snifim, Processo educativo, Atividades;

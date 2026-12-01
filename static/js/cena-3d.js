@@ -14,6 +14,9 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
+import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
+import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 
 const COR = {
   fundo: 0x090707,
@@ -25,6 +28,17 @@ const COR = {
 };
 const semMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const temMouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+// Qualidade: filtragem máxima das texturas e todas as linhas grossas (precisam saber o tamanho
+// da tela para manter a espessura em pixels).
+let anisotropia = 8;
+const materiaisLinha = [];
+function materialLinha(opcoes) {
+  const m = new LineMaterial({ linewidth: 1.3, transparent: true, ...opcoes });
+  materiaisLinha.push(m);
+  return m;
+}
+const naoClica = () => {}; // linhas não entram no clique/hover
 
 function suportaWebGL() {
   try {
@@ -38,6 +52,9 @@ function suportaWebGL() {
 // ---------- utilidades de desenho ----------
 
 function texturaTexto(texto, { largura = 1024, altura = 256, tamanho = 96, cor = "#f1ecec", peso = 800, espaco = 6 } = {}) {
+  // Desenha em 2x: os rótulos ficam nítidos mesmo com zoom.
+  const k = 2;
+  largura *= k; altura *= k; tamanho *= k; espaco *= k;
   const canvas = document.createElement("canvas");
   canvas.width = largura;
   canvas.height = altura;
@@ -54,7 +71,7 @@ function texturaTexto(texto, { largura = 1024, altura = 256, tamanho = 96, cor =
   });
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = anisotropia;
   return tex;
 }
 
@@ -69,12 +86,13 @@ function rotulo(texto, largura, profundidade, opcoes) {
   return new THREE.Mesh(geo, mat);
 }
 
-function contorno(geo, cor = COR.linha, opacidade = 0.22) {
-  const linhas = new THREE.LineSegments(
-    new THREE.EdgesGeometry(geo, 35),
-    new THREE.LineBasicMaterial({ color: cor, transparent: true, opacity: opacidade }),
+function contorno(geo, cor = COR.linha, opacidade = 0.3) {
+  const linhas = new LineSegments2(
+    new LineSegmentsGeometry().fromEdgesGeometry(new THREE.EdgesGeometry(geo, 35)),
+    materialLinha({ color: cor, opacity: opacidade }),
   );
   linhas.userData.contorno = true;
+  linhas.raycast = naoClica;
   return linhas;
 }
 
@@ -90,12 +108,14 @@ function caixaSolida(lx, ly, lz, { raio = 0.03, cor = COR.peca } = {}) {
 }
 
 function linhaTracejada(pontos, { cor = COR.linha, opacidade = 0.4, traco = 0.08, espaco = 0.07 } = {}) {
-  const geo = new THREE.BufferGeometry().setFromPoints(pontos);
-  const linha = new THREE.Line(
+  const [a, b] = pontos;
+  const geo = new LineSegmentsGeometry().setPositions([a.x, a.y, a.z, b.x, b.y, b.z]);
+  const linha = new LineSegments2(
     geo,
-    new THREE.LineDashedMaterial({ color: cor, dashSize: traco, gapSize: espaco, transparent: true, opacity: opacidade }),
+    materialLinha({ color: cor, opacity: opacidade, dashed: true, dashSize: traco, gapSize: espaco, linewidth: 1.1 }),
   );
   linha.computeLineDistances();
+  linha.raycast = naoClica;
   return linha;
 }
 
@@ -129,51 +149,85 @@ function grade(tamanho = 26, passo = 0.6) {
   return new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
 }
 
-function brilhoNoChao(raio = 5) {
+function brilhoNoChao(raio = 4.2) {
+  // Degradê vermelho no chão em alta resolução e com um ruído quase invisível ("dithering"):
+  // sem isso o degradê vira anéis (faixas de cor) depois do pós-processamento.
+  const n = 1024;
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 256;
+  canvas.width = canvas.height = n;
   const ctx = canvas.getContext("2d");
-  const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-  g.addColorStop(0, "rgba(218,34,30,0.32)");
-  g.addColorStop(0.45, "rgba(150,20,24,0.1)");
-  g.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 256, 256);
+  const img = ctx.createImageData(n, n);
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const d = Math.hypot(x - n / 2, y - n / 2) / (n / 2);
+      const forca = Math.max(0, 1 - d) ** 2.2 * 0.42;
+      const ruido = (Math.random() - 0.5) * 0.012;
+      const k = (y * n + x) * 4;
+      img.data[k] = 218; img.data[k + 1] = 34; img.data[k + 2] = 30;
+      img.data[k + 3] = Math.max(0, Math.min(255, Math.round((forca + ruido) * 255)));
+    }
+  }
+  ctx.putImageData(img, 0, 0);
   const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
   const plano = new THREE.Mesh(
     new THREE.PlaneGeometry(raio * 2, raio * 2),
-    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }),
   );
   plano.rotation.x = -Math.PI / 2;
-  plano.position.y = 0.005;
+  plano.position.y = 0.004;
+  plano.raycast = () => {};
   return plano;
 }
 
+window.__x3dTempos = [];
+const marcar = (nome) => window.__x3dTempos.push([nome, Math.round(performance.now())]);
+
+// A geometria da logo é calculada UMA vez (é a parte mais pesada da cena) e reaproveitada
+// pela peça central e pela logo ao lado do nome. Normalizada: 1 de largura, centrada, já
+// desvirada (o SVG tem o y para baixo; girar 180° no X desvira sem espelhar as faces).
+let geometriaLogo = null;
+function obterGeometriaLogo(url) {
+  if (!geometriaLogo) {
+    geometriaLogo = (async () => {
+      marcar("logo: baixar svg");
+      const dados = await new SVGLoader().loadAsync(url);
+      marcar("logo: svg baixado");
+      const formas = dados.paths.flatMap((p) => SVGLoader.createShapes(p));
+      // As curvas do potrace são curtas: 12 divisões por curva já ficam lisas. (Com 48 a malha
+      // passava de centenas de milhares de pontos e travava a página por segundos.)
+      const geo = new THREE.ExtrudeGeometry(formas, {
+        depth: 20,
+        bevelEnabled: true,
+        bevelThickness: 1.6,
+        bevelSize: 0.7,
+        bevelSegments: 2,
+        curveSegments: 12,
+      });
+      marcar("logo: extrusão pronta");
+      geo.center();
+      geo.rotateX(Math.PI);
+      geo.computeBoundingBox();
+      const largura = geo.boundingBox.max.x - geo.boundingBox.min.x;
+      geo.scale(1 / largura, 1 / largura, 1 / largura);
+      geo.computeBoundingBox();
+      geo.computeBoundingSphere();
+      marcar(`logo: pronta (${geo.attributes.position.count} vértices)`);
+      return geo;
+    })();
+  }
+  return geometriaLogo;
+}
+
 async function logoExtrudada(url, { largura = 1.3, profundidade = 0.12 } = {}) {
-  const dados = await new SVGLoader().loadAsync(url);
-  const formas = dados.paths.flatMap((p) => SVGLoader.createShapes(p));
-  // Chanfro fino: as espigas da logo são estreitas e um chanfro largo as deforma.
-  const geo = new THREE.ExtrudeGeometry(formas, {
-    depth: profundidade * 100,
-    bevelEnabled: true,
-    bevelThickness: 1.6,
-    bevelSize: 0.7,
-    bevelOffset: 0,
-    bevelSegments: 4,
-    curveSegments: 48,
-  });
-  geo.center();
-  // O SVG tem o y para baixo. Girar 180° no X desvira sem espelhar (espelhar inverte as faces
-  // e a luz passa a cair "por dentro", que deixava a logo com aparência suja).
-  geo.rotateX(Math.PI);
-  geo.computeBoundingBox();
-  const caixa = geo.boundingBox;
-  const escala = largura / (caixa.max.x - caixa.min.x);
-  geo.scale(escala, escala, escala);
+  const base = await obterGeometriaLogo(url);
   const malha = new THREE.Mesh(
-    geo,
-    new THREE.MeshStandardMaterial({ color: 0xf2eded, emissive: 0xffffff, emissiveIntensity: 0.06, roughness: 0.35, metalness: 0.45 }),
+    base,
+    new THREE.MeshStandardMaterial({ color: 0xf2eded, emissive: 0xffffff, emissiveIntensity: 0.05, roughness: 0.5, metalness: 0.15 }),
   );
+  // Espessura própria de cada uso: a geometria base tem 20 "unidades SVG" de profundidade.
+  const espessuraBase = base.boundingBox.max.z - base.boundingBox.min.z;
+  malha.scale.set(largura, largura, profundidade / espessuraBase);
   malha.castShadow = true;
   return malha;
 }
@@ -188,18 +242,21 @@ async function montarCapa(capa) {
   const numeros = [...capa.querySelectorAll(".x3d-numero")].map((n) => n.textContent.trim());
   const urlLogo = capa.dataset.logoVetor;
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: depurar, powerPreference: "high-performance" });
+  renderer.setClearColor(0x000000, 0);
+  // Supersampling: desenha em 1,5x a resolução da tela e reduz (bordas e textos mais nítidos).
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio * 1.5, 2.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMapping = THREE.NeutralToneMapping; // mantém as cores fiéis (o ACES lavava o vermelho)
+  renderer.toneMappingExposure = 1.05;
+  anisotropia = renderer.capabilities.getMaxAnisotropy();
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.className = "x3d-webgl__canvas";
   renderer.domElement.setAttribute("aria-hidden", "true");
 
   const cena = new THREE.Scene();
-  cena.background = new THREE.Color(COR.fundo);
+  cena.background = null; // transparente: o fundo e o brilho vermelho vêm do CSS
 
   // Câmera isométrica (ortográfica), como a referência.
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
@@ -212,21 +269,24 @@ async function montarCapa(capa) {
   chave.position.set(-4, 10, 6);
   chave.castShadow = true;
   chave.shadow.mapSize.set(2048, 2048);
-  Object.assign(chave.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 30 });
+  Object.assign(chave.shadow.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 1, far: 30 });
   chave.shadow.radius = 6;
   chave.shadow.bias = -0.0005;
   cena.add(chave);
-  const vermelha = new THREE.PointLight(COR.vermelho, 7, 6, 1.8);
-  vermelha.position.set(0, 1.4, 0);
+  const vermelha = new THREE.PointLight(COR.vermelho, 4.5, 5, 2);
+  vermelha.position.set(0, 0.55, 0); // rente à peça: tinge as bordas sem estourar na estrela
   cena.add(vermelha);
 
   const mundo = new THREE.Group(); // gira de leve com o mouse
   cena.add(mundo);
 
+  marcar("cena: inicio chao");
   // Chão: recebe sombra, grade que some nas bordas e brilho vermelho no meio.
   const chao = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.55 }));
   chao.rotation.x = -Math.PI / 2;
   chao.receiveShadow = true;
+  // O brilho vermelho do chão é o degradê em CSS atrás do canvas transparente: desenhado no
+  // WebGL ele formava "anéis" (faixas de cor).
   mundo.add(chao, grade(), brilhoNoChao());
 
   const clicaveis = []; // grupos com userData.href
@@ -236,6 +296,7 @@ async function montarCapa(capa) {
     mundo.add(obj);
   };
 
+  marcar("pecas: inicio centro");
   // --- Peça central: três camadas, topo vinho, estrela extrudada ---
   const centro = new THREE.Group();
   centro.position.set(0, 0.35, 0);
@@ -283,6 +344,7 @@ async function montarCapa(capa) {
   clicaveis.push(centro);
   adicionar(centro, 0);
 
+  marcar("pecas: inicio caixas");
   // --- Caixas de servidor (flutuando, com quedas) ---
   const caixas = [
     { nome: "Snifim", x: -3.28, z: -0.6 },
@@ -314,6 +376,7 @@ async function montarCapa(capa) {
     adicionar(g, 0.15 + i * 0.1);
   });
 
+  marcar("pecas: inicio placas");
   // --- Placas (flutuando baixo) ---
   const placas = [
     { nome: "Kehilá HD", x: 0.58, z: 2.75 },
@@ -344,6 +407,7 @@ async function montarCapa(capa) {
     adicionar(g, 0.45 + i * 0.08);
   });
 
+  marcar("pecas: inicio pilulas");
   // --- Pílulas com os números (vêm do banco, pelo HTML) ---
   numeros.forEach((texto, i) => {
     const forma = new THREE.Shape();
@@ -364,6 +428,7 @@ async function montarCapa(capa) {
     adicionar(g, 0.6 + i * 0.06);
   });
 
+  marcar("pecas: inicio nos");
   // --- Nós com o arco girando ---
   const arcos = [];
   [[-1.13, 1.33], [1.37, 0.83]].forEach(([x, z], i) => {
@@ -380,18 +445,20 @@ async function montarCapa(capa) {
     adicionar(g, 0.7 + i * 0.05);
   });
 
+  marcar("pecas: inicio fios");
   // --- Fios tracejados no chão, do centro até cada peça ---
   [...caixas, ...placas].forEach(({ x, z }) => {
     mundo.add(linhaTracejada([new THREE.Vector3(0, 0.01, 0), new THREE.Vector3(x, 0.01, z)], { opacidade: 0.35 }));
   });
 
+  marcar("cena: peças montadas");
   // ---------- render, tamanho e enquadramento ----------
   // O pós-processamento (bloom) desliga o antisserrilhado do WebGL: o alvo de render com
   // "samples" (MSAA) devolve as bordas lisas.
   const alvo = new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType });
   const composer = new EffectComposer(renderer, alvo);
   composer.addPass(new RenderPass(cena, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.32, 0.45, 0.9);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.28, 0.22, 0.96);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
@@ -401,6 +468,7 @@ async function montarCapa(capa) {
     renderer.setSize(w, h, false);
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(w, h);
+    materiaisLinha.forEach((m) => m.resolution.set(w, h));
     const largo = window.innerWidth > 1000;
     // "Altura" do mundo que cabe na tela; menor = mais zoom.
     const alturaMundo = largo ? 6.2 : 8.0;
@@ -434,7 +502,8 @@ async function montarCapa(capa) {
     grupo.traverse((o) => {
       if (o.userData.contorno) {
         o.material.color.set(cor);
-        o.material.opacity = cor === COR.linha ? 0.22 : 1;
+        o.material.opacity = cor === COR.linha ? 0.3 : 1;
+        o.material.linewidth = cor === COR.linha ? 1.3 : 2;
       }
     });
   };
@@ -526,7 +595,10 @@ async function montarCapa(capa) {
 
   enquadrar();
   cenaCss.appendChild(renderer.domElement);
+  marcar("cena: antes do 1º quadro");
   quadro(); // primeiro quadro já, antes de esconder a versão em CSS (não pisca vazio)
+  marcar("cena: 1º quadro desenhado");
+  window.__x3dPronto = performance.now();
   capa.classList.add("x3d-webgl");
   window.addEventListener("resize", () => { enquadrar(); });
   renderer.setAnimationLoop(quadro);

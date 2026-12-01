@@ -280,7 +280,7 @@ body { background: #090707; }
 .x3d-so-capa .topo { background: linear-gradient(180deg, rgb(9 7 7 / 0.85), rgb(9 7 7 / 0)); border-bottom: 0; backdrop-filter: none; }
 .x3d-so-capa .x3d-capa {
   position: fixed; inset: 0; z-index: 0; height: auto; min-height: 0;
-  background: radial-gradient(ellipse at 60% 58%, rgb(218 34 30 / 0.2) 0%, transparent 50%), #090707;
+  background: radial-gradient(ellipse 38% 42% at 68% 55%, rgb(218 34 30 / 0.24) 0%, rgb(140 18 22 / 0.08) 55%, transparent 100%), #090707;
 }
 .x3d-so-capa .x3d-capa .x3d-cena { position: absolute; inset: 0; }
 /* A grade do chão vai até as bordas da tela */
