@@ -42,7 +42,7 @@ Nada de imagem gerada: só a logo oficial (semel-branco.png) sobre a peça centr
         {# Peça central: três camadas e a estrela oficial em cima. Leva a "Quem somos". #}
         <a class="x3d-centro" href="{% url 'movimento:quem_somos' %}" aria-label="Quem somos">
           <span class="x3d-centro__camada" style="--z:0"></span>
-          <span class="x3d-centro__camada" style="--z:1"></span>
+          <span class="x3d-centro__camada x3d-centro__circuito" style="--z:1"></span>
           <span class="x3d-centro__camada x3d-centro__topo" style="--z:2">
             {% if logos.semel_branco %}<img class="x3d-centro__semel" src="{% static logos.semel_branco %}" alt="">{% endif %}
           </span>
@@ -52,27 +52,30 @@ Nada de imagem gerada: só a logo oficial (semel-branco.png) sobre a peça centr
         {% url 'snifim:lista' as u_snifim %}{% url 'movimento:processo_educativo' as u_processo %}{% url 'movimento:atividades' as u_atividades %}
         <a class="x3d-caixa" href="{{ u_snifim }}" style="--px:300px;--py:-70px" aria-label="Snifim">
           <span class="x3d-caixa__lado" style="--z:0"></span><span class="x3d-caixa__lado" style="--z:1"></span><span class="x3d-caixa__lado" style="--z:2"></span><span class="x3d-caixa__lado" style="--z:3"></span><span class="x3d-caixa__lado" style="--z:4"></span><span class="x3d-caixa__lado" style="--z:5"></span>
-          <span class="x3d-caixa__topo" style="--z:6"><span class="x3d-rotulo">Snifim</span></span>
+          <span class="x3d-caixa__topo" style="--z:6"><span class="x3d-portas" aria-hidden="true"><i></i><i></i></span><span class="x3d-rotulo">Snifim</span></span>
+          <span class="x3d-queda" style="--qx:0;--qy:0"></span><span class="x3d-queda" style="--qx:1;--qy:0"></span><span class="x3d-queda" style="--qx:0;--qy:1"></span><span class="x3d-queda" style="--qx:1;--qy:1"></span>
         </a>
         <a class="x3d-caixa" href="{{ u_processo }}" style="--px:390px;--py:50px" aria-label="Processo educativo">
           <span class="x3d-caixa__lado" style="--z:0"></span><span class="x3d-caixa__lado" style="--z:1"></span><span class="x3d-caixa__lado" style="--z:2"></span><span class="x3d-caixa__lado" style="--z:3"></span><span class="x3d-caixa__lado" style="--z:4"></span><span class="x3d-caixa__lado" style="--z:5"></span>
-          <span class="x3d-caixa__topo" style="--z:6"><span class="x3d-rotulo">Processo educativo</span></span>
+          <span class="x3d-caixa__topo" style="--z:6"><span class="x3d-portas" aria-hidden="true"><i></i><i></i></span><span class="x3d-rotulo">Processo educativo</span></span>
+          <span class="x3d-queda" style="--qx:0;--qy:0"></span><span class="x3d-queda" style="--qx:1;--qy:0"></span><span class="x3d-queda" style="--qx:0;--qy:1"></span><span class="x3d-queda" style="--qx:1;--qy:1"></span>
         </a>
         <a class="x3d-caixa" href="{{ u_atividades }}" style="--px:480px;--py:170px" aria-label="Atividades">
           <span class="x3d-caixa__lado" style="--z:0"></span><span class="x3d-caixa__lado" style="--z:1"></span><span class="x3d-caixa__lado" style="--z:2"></span><span class="x3d-caixa__lado" style="--z:3"></span><span class="x3d-caixa__lado" style="--z:4"></span><span class="x3d-caixa__lado" style="--z:5"></span>
-          <span class="x3d-caixa__topo" style="--z:6"><span class="x3d-rotulo">Atividades</span></span>
+          <span class="x3d-caixa__topo" style="--z:6"><span class="x3d-portas" aria-hidden="true"><i></i><i></i></span><span class="x3d-rotulo">Atividades</span></span>
+          <span class="x3d-queda" style="--qx:0;--qy:0"></span><span class="x3d-queda" style="--qx:1;--qy:0"></span><span class="x3d-queda" style="--qx:0;--qy:1"></span><span class="x3d-queda" style="--qx:1;--qy:1"></span>
         </a>
 
         {# Placas (lado esquerdo). #}
         {% url 'movimento:kehila' as u_kehila %}{% url 'movimento:participe' as u_participe %}{% url 'glossario:lista' as u_glossario %}
         <a class="x3d-placa" href="{{ u_kehila }}" style="--px:-70px;--py:330px">
-          <span class="x3d-placa__icone" aria-hidden="true"></span><span class="x3d-rotulo">Kehilá HD</span>
+          <span class="x3d-placa__icone" aria-hidden="true"></span><span class="x3d-rotulo">Kehilá HD</span><span class="x3d-queda" style="--qx:0;--qy:0"></span><span class="x3d-queda" style="--qx:1;--qy:0"></span><span class="x3d-queda" style="--qx:0;--qy:1"></span><span class="x3d-queda" style="--qx:1;--qy:1"></span>
         </a>
         <a class="x3d-placa" href="{{ u_participe }}" style="--px:-20px;--py:410px">
-          <span class="x3d-placa__icone" aria-hidden="true"></span><span class="x3d-rotulo">Participe</span>
+          <span class="x3d-placa__icone" aria-hidden="true"></span><span class="x3d-rotulo">Participe</span><span class="x3d-queda" style="--qx:0;--qy:0"></span><span class="x3d-queda" style="--qx:1;--qy:0"></span><span class="x3d-queda" style="--qx:0;--qy:1"></span><span class="x3d-queda" style="--qx:1;--qy:1"></span>
         </a>
         <a class="x3d-placa" href="{{ u_glossario }}" style="--px:30px;--py:490px">
-          <span class="x3d-placa__icone" aria-hidden="true"></span><span class="x3d-rotulo">Glossário</span>
+          <span class="x3d-placa__icone" aria-hidden="true"></span><span class="x3d-rotulo">Glossário</span><span class="x3d-queda" style="--qx:0;--qy:0"></span><span class="x3d-queda" style="--qx:1;--qy:0"></span><span class="x3d-queda" style="--qx:0;--qy:1"></span><span class="x3d-queda" style="--qx:1;--qy:1"></span>
         </a>
 
         {# Pílulas com os números do movimento (vêm do banco). #}
@@ -86,12 +89,16 @@ Nada de imagem gerada: só a logo oficial (semel-branco.png) sobre a peça centr
     </div>
   </div>
 
-  <div class="container x3d-capa__texto">
-    <h1 class="x3d-capa__titulo">{{ blocos.home_hero.titulo }}</h1>
+  {# Texto no meio da altura, à esquerda (como na referência). A logo é o ARQUIVO OFICIAL
+     empilhado em camadas finas (translateZ), o que dá volume sem redesenhar nada. #}
+  <div class="x3d-capa__texto">
+    <h1 class="x3d-marca3d">
+      {% if logos.semel_branco %}<span class="x3d-marca3d__logo" aria-hidden="true"><span class="x3d-marca3d__giro"><img class="x3d-marca3d__camada" style="--c:0" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:1" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:2" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:3" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:4" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:5" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:6" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:7" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:8" src="{% static logos.semel_branco %}" alt=""><img class="x3d-marca3d__camada" style="--c:9" src="{% static logos.semel_branco %}" alt=""></span></span>{% endif %}
+      <span class="x3d-marca3d__nome">Habonim Dror <span>Brasil</span></span>
+    </h1>
     <p class="x3d-capa__sub">{{ blocos.home_hero.texto|com_glossario_inline }}</p>
     <div class="x3d-capa__acoes">
       <a class="x3d-pilula x3d-pilula--cheia" href="{% url 'snifim:saber_mais' %}">Encontre seu snif</a>
-      <a class="x3d-pilula" href="{% url 'movimento:quem_somos' %}">Quem somos</a>
     </div>
   </div>
 

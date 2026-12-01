@@ -81,3 +81,17 @@ def test_estrela_central_leva_a_quem_somos(capa):
 def test_outras_paginas_continuam_com_rodape_completo(client):
     html = client.get(reverse("movimento:participe")).content.decode()
     assert '<footer class="rodape">' in html and "x3d-so-capa" not in html
+
+
+@pytest.mark.django_db
+def test_logo_3d_e_o_arquivo_oficial_em_camadas(capa):
+    # Sem redesenhar a logo: o volume vem do próprio semel-branco.png empilhado.
+    logo = capa.split('class="x3d-marca3d__logo"')[1].split("</span></span>")[0]
+    assert logo.count('src="/static/img/logos/semel-branco.png"') == 10
+    assert "<svg" not in logo
+
+
+@pytest.mark.django_db
+def test_capa_tem_um_botao_so(capa):
+    acoes = capa.split('class="x3d-capa__acoes"')[1].split("</div>")[0]
+    assert acoes.count('class="x3d-pilula') == 1 and "Encontre seu snif" in acoes

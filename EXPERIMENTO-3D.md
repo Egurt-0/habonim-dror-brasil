@@ -23,6 +23,13 @@ sem decisão explícita dele. O site oficial continua na `main`, intacto.
   - seções e cartões **entram com movimento** ao rolar;
   - **transição suave entre páginas** (Chrome/Edge; nos outros a troca é normal);
   - rodapé escuro com uma linha vermelha acesa.
+- **Composição como a referência** (rodada 4): no meio da altura, à esquerda, a **logo 3D**
+  (o arquivo oficial `semel-branco.png` empilhado em 10 camadas, girando devagar; nada
+  redesenhado — se não agradar, a alternativa é um modelo 3D novo, que precisa do ok do
+  movimento), "Habonim Dror Brasil", a descrição e **um botão** (Encontre seu snif). A cena
+  fica centralizada na metade direita, com mais zoom. **Profundidade**: caixas e placas
+  flutuam acima do chão com linhas pontilhadas descendo dos cantos; "portas" no topo das
+  caixas; trilhas de circuito e pinos nas camadas da peça central.
 - **Capa — a cena** (CSS 3D, sem biblioteca, sem imagem gerada):
   - no centro, a peça vinho com a **estrela oficial** (`semel-branco.png`);
   - caixas: Snifim, Processo educativo, Atividades;

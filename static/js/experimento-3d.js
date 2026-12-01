@@ -23,12 +23,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const area = cena.getBoundingClientRect();
       const livreEmCima = largo ? 130 : 0; // faixa + topo por cima da cena
       const altura = area.height - livreEmCima;
+      // Como a referência: a cena ocupa a metade direita (≈60% da largura), com mais zoom.
       const escala = largo
-        ? Math.max(0.6, Math.min((area.width * 0.78) / 900, altura / 600, 2.2))
+        ? Math.max(0.7, Math.min((area.width * 0.58) / 760, altura / 620, 2.4))
         : Math.max(0.5, Math.min(area.width / 620, area.height / 560, 1.2)); // celular: maior, bordas cortadas
       plano.style.setProperty("--escala", escala.toFixed(3));
-      plano.style.setProperty("--desloca-x", `${Math.round(area.width * (largo ? 0.13 : -0.1))}px`);
-      plano.style.setProperty("--desloca-y", largo ? `${Math.round(livreEmCima / 2)}px` : "0px");
+      plano.style.setProperty("--desloca-x", `${Math.round(area.width * (largo ? 0.14 : -0.1))}px`);
+      plano.style.setProperty("--desloca-y", largo ? `${Math.round(livreEmCima * 0.85)}px` : "0px");
     };
     ajustarEscala();
     window.addEventListener("resize", ajustarEscala);

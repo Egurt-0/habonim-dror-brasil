@@ -306,3 +306,59 @@ body { background: #090707; }
   .x3d-so-capa .x3d-capa__dica { position: relative; left: auto; bottom: auto; translate: none; text-align: center; margin: 1.75rem 0 0.25rem; }
   .x3d-so-capa .x3d-capa__titulo { font-size: clamp(2rem, 9vw, 2.6rem); }
 }
+
+/* ==========================================================================
+   Composição como a referência + profundidade (rodada 4)
+   ========================================================================== */
+
+/* Texto no meio da altura, à esquerda; nada por cima da cena */
+.x3d-so-capa .x3d-capa__texto {
+  position: absolute; top: 50%; left: max(2rem, calc((100vw - var(--largura)) / 2 + 1rem)); right: auto;
+  translate: 0 -38%; width: min(30rem, 34vw); z-index: 2; pointer-events: auto;
+}
+.x3d-capa__texto > * { max-width: none; }
+.x3d-capa__sub { max-width: 28rem !important; font-size: clamp(1rem, 1.25vw, 1.15rem); color: var(--texto-suave); }
+
+/* Logo 3D: o arquivo oficial empilhado em camadas (volume), girando devagar */
+.x3d-marca3d { display: flex; align-items: center; gap: 1rem; margin: 0 0 1.25rem; font-size: inherit; }
+.x3d-marca3d__logo { width: 72px; height: 72px; flex-shrink: 0; perspective: 500px; display: grid; place-items: center; }
+.x3d-marca3d__giro { position: relative; width: 64px; height: 64px; transform-style: preserve-3d; animation: x3d-gira-logo 9s ease-in-out infinite; }
+.x3d-marca3d__camada {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+  transform: translateZ(calc((var(--c) - 4.5) * 1.3px)); opacity: calc(0.16 + var(--c) * 0.05);
+}
+.x3d-marca3d__camada:last-child { opacity: 1; filter: drop-shadow(0 0 8px rgb(218 34 30 / 0.85)); }
+@keyframes x3d-gira-logo { 0%, 100% { transform: rotateY(-28deg) rotateX(12deg); } 50% { transform: rotateY(28deg) rotateX(-8deg); } }
+.x3d-marca3d__nome { display: flex; flex-direction: column; line-height: 0.95; font-size: clamp(1.9rem, 3.1vw, 2.9rem); font-weight: 800; letter-spacing: -0.035em; color: var(--texto); }
+.x3d-marca3d__nome span { font-size: 0.42em; letter-spacing: 0.3em; text-transform: uppercase; color: var(--vermelho-texto); font-weight: 800; margin-top: 0.45em; }
+
+/* Peças flutuando acima do chão, com linhas pontilhadas descendo dos cantos */
+.x3d-caixa { transform: translateZ(70px); }
+.x3d-placa { transform: translateZ(44px); }
+.x3d-placa:hover, .x3d-placa:focus-visible { transform: translateZ(62px); }
+.x3d-queda {
+  position: absolute; left: calc(var(--qx) * 100%); top: calc(var(--qy) * 100%); width: 0; height: var(--altura-queda, 70px);
+  border-left: 1px dashed rgb(255 255 255 / 0.35); transform-origin: 0 0; transform: rotateX(-90deg); pointer-events: none;
+}
+.x3d-placa .x3d-queda { --altura-queda: 44px; }
+
+/* "Portas" no topo das caixas (como os detalhes dos servidores da referência) */
+.x3d-portas { position: absolute; right: 10px; top: 10px; display: flex; gap: 4px; }
+.x3d-portas i { display: block; width: 12px; height: 7px; border: 1px solid rgb(255 255 255 / 0.45); }
+.x3d-caixa__topo { overflow: visible; }
+
+/* Trilhas de circuito na camada do meio da peça central */
+.x3d-centro__circuito {
+  background:
+    linear-gradient(90deg, transparent 18%, rgb(255 255 255 / 0.28) 18% calc(18% + 1px), transparent calc(18% + 1px) 82%, rgb(255 255 255 / 0.28) 82% calc(82% + 1px), transparent calc(82% + 1px)),
+    linear-gradient(0deg, transparent 30%, rgb(255 255 255 / 0.22) 30% calc(30% + 1px), transparent calc(30% + 1px) 70%, rgb(255 255 255 / 0.22) 70% calc(70% + 1px), transparent calc(70% + 1px)),
+    var(--x3d-peca) !important;
+}
+.x3d-centro__camada:nth-child(1)::after { /* bordinha de "pinos" na base */
+  content: ""; position: absolute; inset: 6px; border: 1px dashed rgb(255 255 255 / 0.25);
+}
+
+@media (max-width: 1000px) {
+  .x3d-so-capa .x3d-capa__texto { position: relative; top: 0; left: 0; translate: none; width: auto; padding: 1.5rem 1.25rem 0; }
+}
+@media (prefers-reduced-motion: reduce) { .x3d-marca3d__giro { animation: none; transform: rotateY(-22deg) rotateX(10deg); } }
