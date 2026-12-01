@@ -360,6 +360,10 @@ Na máquina de desenvolvimento atual, o Postgres 18 roda na porta **5433** (o 16
   texto, link interno opcional), editável no admin; vira a linha do tempo `.trajetoria` (CSS).
   Sem etapas, a seção some. Frase de abertura e de fechamento: blocos `jornada_pedagogica` e
   `jornada_fecho`.
+- **"Como participar?"** (`includes/como_participar.html`): quadro com texto de um bloco e botão
+  opcional (`externo=True` abre em outra aba). Em Atividades: `st_machanot_locais_participar`
+  (botão para Quero saber mais) e `sb_machanot_centrais_participar` (botão para o Instagram
+  nacional; sem Instagram preenchido, fica sem botão).
 - **Conteúdo inicial** está nas migrations `000X_conteudo_inicial.py` de cada app. Elas só criam
   o que não existe (`get_or_create`), então nunca sobrescrevem edições feitas no admin.
 - **Mudança de texto pedida pelo cliente** vai numa migration de dados que **só troca o texto
@@ -367,7 +371,7 @@ Na máquina de desenvolvimento atual, o Postgres 18 roda na porta **5433** (o 16
 - **Revisão do cliente (dez/2026)**: Google Doc "Revisão do site", com novo esqueleto (Quem somos,
   Processo educativo, Atividades, Snifim, Kehilá HD, Participe). Ordem combinada, um pull
   request por item: 1) Início e rodapé ✔; 2) novo esqueleto + redirecionamento das URLs
-  antigas ✔; 3) Quem somos ✔; 4) Processo educativo ✔; 5) Atividades; 6) Kehilá HD; 7) Participe;
+  antigas ✔; 3) Quem somos ✔; 4) Processo educativo ✔; 5) Atividades ✔; 6) Kehilá HD; 7) Participe;
   8) Quero saber mais; 9) fotos e infográficos (em HTML/CSS, não imagem).
 - **Entrada**: `apps/contas/services.py` guarda na sessão a escolha "continuar sem login";
   `ja_escolheu_entrada` fica disponível em todo template via `apps.core.context_processors.site`.

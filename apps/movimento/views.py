@@ -74,7 +74,14 @@ def processo_educativo(request):
 
 
 def atividades(request):
-    textos = blocos("st_sabados", "st_machanot_locais", "sb_machanot_centrais", "sb_shnat")
+    textos = blocos(
+        "st_sabados",
+        "st_machanot_locais",
+        "st_machanot_locais_participar",
+        "sb_machanot_centrais",
+        "sb_machanot_centrais_participar",
+        "sb_shnat",
+    )
     contexto = {
         "blocos": textos,
         "sumario": _sumario(

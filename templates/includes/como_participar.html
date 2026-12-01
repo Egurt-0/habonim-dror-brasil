@@ -1,0 +1,11 @@
+{% load glossario %}{% comment %}
+Quadro "Como participar?" no fim de uma seção. Some se o bloco estiver vazio.
+Parâmetros: bloco; rotulo e url do botão (opcionais; sem url, fica sem botão); externo (abre
+em outra aba, para links fora do site, como o Instagram).
+{% endcomment %}{% if bloco.texto %}
+<div class="participar">
+  {% if bloco.titulo %}<p class="participar__titulo">{{ bloco.titulo }}</p>{% endif %}
+  <p class="participar__texto">{{ bloco.texto|com_glossario_inline }}</p>
+  {% if url %}<a class="botao" href="{{ url }}"{% if externo %} rel="noopener" target="_blank"{% endif %}>{{ rotulo }}</a>{% endif %}
+</div>
+{% endif %}
