@@ -54,6 +54,13 @@ def test_conhecer_leva_para_a_dm_do_instagram(pagina):
 @pytest.mark.django_db
 @pytest.mark.parametrize("ancora", ["casas-de-cultura", "vinho", "contribuir"])
 def test_sem_email_o_cartao_aparece_sem_botao(pagina, ancora):
+    BlocoTexto.objects.filter(
+        chave__in=[
+            "participe_casas_cultura_link",
+            "participe_vinho_link",
+            "participe_contribuir_link",
+        ]
+    ).update(texto="")
     cartao = _cartao(pagina(), ancora)
     assert "Quero" in cartao
     assert 'class="botao' not in cartao

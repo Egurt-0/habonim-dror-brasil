@@ -321,6 +321,8 @@ a:hover { color: var(--vermelho-escuro); }
 .secao--destaque h2 { color: var(--branco); }
 .secao--destaque h2::after { background: var(--branco); }
 .secao--destaque .termo { color: var(--branco); text-decoration-color: var(--branco); }
+/* Link comum sobre o vermelho (ex.: e-mail do encarregado na Privacidade): branco sublinhado. */
+.secao--destaque a:not(.botao):not(.termo) { color: var(--branco); text-decoration: underline; text-underline-offset: 3px; }
 .texto p { margin: 0 0 1.1rem; }
 .texto.destaque { border-left: 3px solid var(--vermelho); padding-left: 1.25rem; margin-top: 2rem; font-size: 1.15rem; font-weight: 500; }
 
