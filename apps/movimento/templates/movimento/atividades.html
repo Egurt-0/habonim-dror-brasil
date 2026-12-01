@@ -11,7 +11,17 @@
   <div class="pagina__corpo">
     {% include "includes/secao.html" with bloco=blocos.st_sabados id="sabados" %}
     {% include "includes/secao.html" with bloco=blocos.st_machanot_locais id="machanot-locais" %}
+    {% url 'snifim:saber_mais' as url_snifim %}
+    {% include "includes/como_participar.html" with bloco=blocos.st_machanot_locais_participar rotulo="Encontre o snif da sua cidade" url=url_snifim %}
+
     {% include "includes/secao.html" with bloco=blocos.sb_machanot_centrais id="machanot-centrais" %}
+    {% if instagram_nacional %}
+      {% with url_instagram="https://www.instagram.com/"|add:instagram_nacional|add:"/" rotulo_instagram="@"|add:instagram_nacional %}
+        {% include "includes/como_participar.html" with bloco=blocos.sb_machanot_centrais_participar rotulo=rotulo_instagram url=url_instagram externo=True %}
+      {% endwith %}
+    {% else %}
+      {% include "includes/como_participar.html" with bloco=blocos.sb_machanot_centrais_participar %}
+    {% endif %}
     {% include "includes/secao.html" with bloco=blocos.sb_shnat id="shnat" %}
 
     {% url 'snifim:lista' as url_proximo %}
