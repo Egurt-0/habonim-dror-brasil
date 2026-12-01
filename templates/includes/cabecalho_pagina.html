@@ -2,12 +2,30 @@
 Parâmetros: pagina (nome da foto em static/img/paginas/), titulo, sobretitulo, subtitulo
 (os três aceitam o marcador {anos})
 e foto_url (opcional: foto enviada pelo admin, que tem prioridade sobre a de static/).
+
+EXPERIMENTO 3D: cabeçalho escuro com uma peça isométrica empilhada ao lado do título (CSS 3D).
+Com foto, ela vira o topo da peça (placa inclinada); sem foto, o topo é vinho com a estrela.
 {% endcomment %}{% foto_da_pagina pagina as foto %}{% if foto %}{% static foto as foto_estatica %}{% endif %}{% firstof foto_url foto_estatica as fundo %}
-<header class="cabecalho-pagina{% if not fundo %} cabecalho-pagina--sem-foto{% endif %}"{% if fundo %} style="background-image: url('{{ fundo }}')"{% endif %}>
-  <div class="cabecalho-pagina__veu" aria-hidden="true"></div>
-  <div class="container cabecalho-pagina__conteudo">
-    {% if sobretitulo %}<p class="sobretitulo">{{ sobretitulo|com_anos }}</p>{% endif %}
-    <h1>{{ titulo|com_anos }}</h1>
-    {% if subtitulo %}<p class="cabecalho-pagina__sub">{{ subtitulo|com_anos }}</p>{% endif %}
+<header class="cabecalho-pagina x3d-cabecalho">
+  <div class="container x3d-cabecalho__grade">
+    <div class="cabecalho-pagina__conteudo">
+      {% if sobretitulo %}<p class="sobretitulo">{{ sobretitulo|com_anos }}</p>{% endif %}
+      <h1>{{ titulo|com_anos }}</h1>
+      {% if subtitulo %}<p class="cabecalho-pagina__sub">{{ subtitulo|com_anos }}</p>{% endif %}
+    </div>
+
+    <div class="x3d-mini" aria-hidden="true">
+      <div class="x3d-mini__plano">
+        <div class="x3d-mini__chao"></div>
+        <span class="x3d-mini__camada" style="--z:0"></span>
+        <span class="x3d-mini__camada" style="--z:1"></span>
+        <span class="x3d-mini__camada" style="--z:2"></span>
+        <span class="x3d-mini__camada x3d-mini__topo{% if fundo %} x3d-mini__topo--foto{% endif %}" style="--z:3{% if fundo %}; background-image: url('{{ fundo }}'){% endif %}">
+          {% if not fundo and logos.semel_branco %}<img src="{% static logos.semel_branco %}" alt="">{% endif %}
+        </span>
+        <span class="x3d-mini__no" style="--px:-70px;--py:150px"></span>
+        <span class="x3d-mini__no" style="--px:230px;--py:-40px"></span>
+      </div>
+    </div>
   </div>
 </header>

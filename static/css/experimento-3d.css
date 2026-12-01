@@ -29,20 +29,33 @@ body { background: #090707; }
 .x3d-pilula--cheia { background: var(--texto); border-color: var(--texto); color: #0d0a0b; }
 .x3d-pilula--cheia:hover { background: var(--vermelho); border-color: var(--vermelho); color: var(--branco); }
 
-/* --- Capa --- */
-.x3d-hero { position: relative; overflow: hidden; padding: clamp(3rem, 8vw, 6rem) 0 clamp(2rem, 6vw, 4rem); }
-.x3d-hero::before { /* brilho vermelho atrás da peça central */
-  content: ""; position: absolute; right: 8%; top: 18%; width: 46vw; height: 46vw; max-width: 700px; max-height: 700px;
-  background: radial-gradient(circle, rgb(218 34 30 / 0.22) 0%, transparent 62%); pointer-events: none;
+/* --- Capa em tela cheia: a cena ocupa tudo; o texto fica compacto no canto --- */
+.x3d-capa {
+  position: relative; overflow: hidden;
+  height: calc(100svh - var(--altura-topo) - var(--altura-faixa, 38px)); min-height: 560px;
+  background: radial-gradient(ellipse at 62% 55%, rgb(218 34 30 / 0.16) 0%, transparent 55%), #090707;
 }
-.x3d-hero__grade { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: 2rem; }
-.x3d-hero__grade > * { min-width: 0; }  /* a cena (600px) não pode alargar a coluna do texto */
-.x3d-hero__titulo {
-  font-size: clamp(2.8rem, 6.5vw, 5.4rem); line-height: 0.98; letter-spacing: -0.035em; font-weight: 700;
-  margin: 0 0 1.5rem; text-transform: none; color: var(--texto);
+.x3d-capa .x3d-cena { position: absolute; inset: 0; height: auto; }
+.x3d-capa .x3d-plano { scale: var(--escala, 1); translate: var(--desloca-x, 9%) 2%; }
+.x3d-capa__texto { position: absolute; left: 0; right: 0; top: clamp(1.5rem, 5vh, 3.5rem); pointer-events: none; }
+.x3d-capa__texto > * { pointer-events: auto; max-width: 30rem; }
+.x3d-capa__titulo { font-size: clamp(2.2rem, 4.6vw, 4rem); line-height: 1; letter-spacing: -0.035em; font-weight: 700; margin: 0 0 1rem; text-transform: none; }
+.x3d-capa__sub { font-size: clamp(0.95rem, 1.2vw, 1.05rem); line-height: 1.6; color: var(--texto-suave); margin: 0 0 1.5rem; max-width: 26rem !important; }
+.x3d-capa__acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.x3d-capa__dica {
+  position: absolute; left: 50%; bottom: 3.25rem; translate: -50% 0; margin: 0;
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--texto-suave);
 }
-.x3d-hero__sub { font-size: clamp(1rem, 1.6vw, 1.15rem); line-height: 1.6; color: var(--texto-suave); max-width: 44ch; margin: 0 0 2rem; }
-.x3d-hero__acoes { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.x3d-capa__rolar {
+  position: absolute; left: 50%; bottom: 1rem; width: 22px; height: 34px; translate: -50% 0;
+  border: 1.5px solid rgb(255 255 255 / 0.45); border-radius: 12px;
+}
+.x3d-capa__rolar::after { content: ""; position: absolute; left: 50%; top: 7px; width: 3px; height: 7px; translate: -50% 0; border-radius: 2px; background: var(--vermelho); animation: x3d-rolar 1.8s infinite; }
+@keyframes x3d-rolar { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(10px); } }
+
+/* Clique numa peça: a cena dá zoom nela e a página seguinte abre (experimento-3d.js) */
+.x3d-plano.x3d-indo { transition: transform 0.55s cubic-bezier(0.6, 0, 0.3, 1), scale 0.55s cubic-bezier(0.6, 0, 0.3, 1), opacity 0.55s; scale: calc(var(--escala, 1) * 1.6); opacity: 0; }
+.x3d-alvo .x3d-caixa__topo, .x3d-alvo.x3d-placa, .x3d-alvo .x3d-centro__topo { border-color: var(--vermelho); box-shadow: 0 0 60px var(--x3d-brilho); }
 
 /* --- Cena isométrica --- */
 .x3d-cena { position: relative; height: 620px; display: grid; place-items: center; perspective: 2400px; }
@@ -134,14 +147,15 @@ body { background: #090707; }
 
 /* Celular e telas médias: cena embaixo do texto, menor */
 @media (max-width: 1000px) {
-  .x3d-hero__grade { grid-template-columns: 1fr; }
-  .x3d-cena { height: 480px; overflow: hidden; }
-  .x3d-plano { scale: 0.68; translate: -20px -40px; }
+  /* Tela estreita: o texto fica em cima e a cena desce (a escala vem do JS). */
+  .x3d-capa { height: auto; min-height: calc(100svh - var(--altura-topo) - 38px); display: flex; flex-direction: column; }
+  .x3d-capa__texto { position: relative; top: 0; padding-top: 2rem; }
+  .x3d-capa .x3d-cena { position: relative; inset: auto; flex: 1; min-height: 420px; }
+  .x3d-capa .x3d-plano { translate: 0 -4%; }
+  .x3d-capa__dica { bottom: 3.5rem; }
 }
 @media (max-width: 520px) {
-  .x3d-cena { height: 340px; margin: 0 -1rem; overflow: hidden; }
-  .x3d-plano { scale: 0.44; translate: -58px -60px; }
-  .x3d-hero__titulo { font-size: clamp(2.4rem, 12vw, 3.2rem); }
+  .x3d-capa .x3d-cena { min-height: 340px; }
 }
 
 /* Quem desliga animações no sistema: tudo parado, sem perder conteúdo */
@@ -154,3 +168,105 @@ body { background: #090707; }
 /* Faixa do topo (como a faixa colorida da referência), com o slogan */
 .x3d-faixa { background: var(--vermelho); color: var(--branco); text-align: center; font-size: 0.85rem; font-weight: 600; padding: 0.55rem 1rem; letter-spacing: 0.01em; }
 .x3d-faixa a { color: inherit; text-underline-offset: 3px; }
+
+/* ==========================================================================
+   O SITE INTEIRO no mesmo estilo (páginas internas)
+   ========================================================================== */
+
+/* Tipografia mais limpa, como na referência: títulos sem caixa alta e menos pesados */
+.secao > h2, .x3d-cabecalho h1 { text-transform: none; letter-spacing: -0.03em; font-weight: 700; }
+.secao > h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
+.secao > h2::after { width: 2.5rem; height: 2px; box-shadow: 0 0 12px var(--x3d-brilho); }
+
+/* --- Cabeçalho das páginas: escuro, grade no chão e a peça isométrica ao lado --- */
+.x3d-cabecalho {
+  position: relative; overflow: hidden; min-height: 0; padding: clamp(2.5rem, 6vw, 4.5rem) 0;
+  background: radial-gradient(ellipse at 78% 60%, rgb(218 34 30 / 0.2) 0%, transparent 55%), #090707 !important;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+.x3d-cabecalho__grade { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); align-items: center; gap: 2rem; }
+.x3d-cabecalho h1 { color: var(--texto); font-size: clamp(2.4rem, 5.5vw, 4.4rem); line-height: 1; margin: 0 0 1rem; max-width: 16ch; }
+.x3d-cabecalho .sobretitulo { color: var(--vermelho-texto); }
+.x3d-cabecalho .cabecalho-pagina__sub { color: var(--texto-suave); font-size: 1.1rem; }
+
+.x3d-mini { height: 260px; display: grid; place-items: center; perspective: 1800px; }
+.x3d-mini__plano {
+  position: relative; width: 160px; height: 160px; transform-style: preserve-3d;
+  transform: rotateX(58deg) rotateZ(-42deg); animation: x3d-flutua 6s ease-in-out infinite;
+}
+@keyframes x3d-flutua { 50% { transform: rotateX(58deg) rotateZ(-38deg) translateZ(10px); } }
+.x3d-mini__chao {
+  position: absolute; inset: -120px; transform: translateZ(-30px);
+  background-image: linear-gradient(var(--x3d-linha-fraca) 1px, transparent 1px), linear-gradient(90deg, var(--x3d-linha-fraca) 1px, transparent 1px);
+  background-size: 40px 40px; mask-image: radial-gradient(circle, #000 30%, transparent 70%);
+}
+.x3d-mini__camada { position: absolute; inset: 0; border: 1.5px solid var(--x3d-linha); background: var(--x3d-peca); transform: translateZ(calc(var(--z) * 16px)); }
+.x3d-mini__camada:nth-of-type(1) { inset: -16px; }
+.x3d-mini__camada:nth-of-type(2) { inset: -8px; }
+.x3d-mini__topo {
+  display: grid; place-items: center; border-color: rgb(255 255 255 / 0.75);
+  background: radial-gradient(circle at 50% 45%, #8e141a 0%, var(--x3d-vinho) 60%, #2a0507 100%);
+  box-shadow: 0 0 50px var(--x3d-brilho);
+}
+.x3d-mini__topo img { width: 62%; transform: rotateZ(42deg); }
+.x3d-mini__topo--foto { background-size: cover; background-position: center; }
+.x3d-mini__no { position: absolute; left: var(--px); top: var(--py); width: 26px; height: 26px; border: 1.5px solid var(--x3d-linha); background: var(--x3d-peca); }
+
+/* --- Superfícies: cartões com linhas finas, como as peças da cena --- */
+.tema, .forma, .pilar, .grupo, .snif-contato--nacional, .participar, .trajetoria__fecho, .proximo, .sumario ol {
+  border-radius: 14px;
+}
+.tema, .forma {
+  background: linear-gradient(160deg, #161112 0%, #0d0a0b 100%); border: 1px solid rgb(255 255 255 / 0.12); border-top: 2px solid var(--vermelho);
+}
+.proximo { background: linear-gradient(120deg, #171213, #0d0a0b); border: 1px solid rgb(255 255 255 / 0.12); }
+.proximo .botao { border-radius: 999px; }
+.secao--destaque { border-radius: 18px; box-shadow: 0 30px 80px -30px var(--x3d-brilho); }
+.botao { border-radius: 999px; }
+.topico { border-radius: 16px; overflow: hidden; }
+.sumario ol { border-left: 0; padding: 0.5rem 0; background: rgb(255 255 255 / 0.03); border: 1px solid rgb(255 255 255 / 0.08); }
+
+/* Cartões que inclinam em 3D com o mouse (experimento-3d.js põe .x3d-tilt e --rx/--ry) */
+.x3d-tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0); transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s; will-change: transform; }
+.x3d-tilt:hover { box-shadow: 0 24px 50px -20px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(218 34 30 / 0.35); }
+
+/* Entrada ao rolar: sobe e "deita" em 3D. Só com JavaScript (classe x3d-js no <html>). */
+.x3d-js .x3d-revela { opacity: 0; transform: perspective(1200px) translateY(40px) rotateX(14deg); transform-origin: 50% 100%; transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+/* Depois de entrar, o transform volta a ser o da inclinação (zero em quem não inclina). */
+.x3d-js .x3d-revela.x3d-visivel { opacity: 1; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.x3d-js .x3d-revela.x3d-visivel.x3d-pronto { transition: opacity 0.8s ease, transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s; }
+
+/* --- Rodapé escuro com uma linha vermelha acesa em cima --- */
+.rodape { background: #0b0809; color: var(--texto-suave); border-top: 1px solid rgb(218 34 30 / 0.6); box-shadow: 0 -20px 60px -30px var(--x3d-brilho); }
+.rodape a, .rodape__marca { color: var(--texto); }
+.rodape a:hover { color: var(--vermelho-texto); }
+
+/* --- Transição entre páginas (navegadores que suportam; os outros trocam normalmente) --- */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 0.28s ease both x3d-sai; }
+::view-transition-new(root) { animation: 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both x3d-entra; }
+@keyframes x3d-sai { to { opacity: 0; transform: scale(0.985); } }
+@keyframes x3d-entra { from { opacity: 0; transform: scale(1.015); } }
+
+@media (max-width: 800px) {
+  .x3d-cabecalho__grade { grid-template-columns: 1fr; }
+  .x3d-mini { height: 170px; order: -1; margin-bottom: -1rem; }
+  .x3d-mini__plano { scale: 0.7; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .x3d-mini__plano { animation: none; }
+  .x3d-js .x3d-revela { opacity: 1; transform: none; transition: none; }
+  .x3d-tilt { transform: none !important; transition: none; }
+  @view-transition { navigation: none; }
+}
+
+/* Cards de snif e de tópico sem foto: peça escura com linha fina e risco vermelho em cima,
+   como as peças da cena (no lugar dos blocos lisos vermelhos/cinza). */
+.topico--sem-foto, .topico--sem-foto:nth-child(3n), .topico--sem-foto:nth-child(3n+2) {
+  background: linear-gradient(160deg, #1a1213 0%, #0d0a0b 70%) !important;
+  border: 1px solid rgb(255 255 255 / 0.12); border-top: 2px solid var(--vermelho);
+}
+.topico--sem-foto::after { display: none; }
+.topico--sem-foto:hover { border-color: rgb(218 34 30 / 0.6); box-shadow: 0 0 50px -10px var(--x3d-brilho); }
+.topico--sem-foto .topico__num { color: var(--vermelho-texto); }

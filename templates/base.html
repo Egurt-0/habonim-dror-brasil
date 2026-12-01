@@ -23,6 +23,8 @@
   {% comment %}Tema escolhido no botão do topo: aplicado antes de desenhar a página, para não piscar
   branco. Fica só no navegador (localStorage), nunca vai para o servidor. Sem escolha, segue o sistema.{% endcomment %}
   <script>try{var t=localStorage.getItem("tema");if(t==="claro"||t==="escuro")document.documentElement.dataset.tema=t}catch(e){}</script>
+  {# EXPERIMENTO 3D: marca que há JavaScript, antes de desenhar (as animações de entrada dependem dela). #}
+  <script>document.documentElement.classList.add("x3d-js")</script>
   {% if logos.icone %}<link rel="icon" href="{% static logos.icone %}">{% endif %}
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   {# EXPERIMENTO 3D: camada visual por cima do CSS normal (só nesta branch). #}

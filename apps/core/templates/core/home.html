@@ -17,21 +17,15 @@ EXPERIMENTO 3D (branch experimento/3d): capa com cena isométrica em CSS 3D, no 
 referência escolhida pelo dono do projeto. Nada de imagem gerada: só a logo oficial
 (semel-branco.png) sobre a peça central, e geometria desenhada em CSS.
 {% endcomment %}
-<section class="x3d-hero">
-  <div class="container x3d-hero__grade">
-    <div class="x3d-hero__texto">
-      <h1 class="x3d-hero__titulo">{{ blocos.home_hero.titulo }}</h1>
-      <p class="x3d-hero__sub">{{ blocos.home_hero.texto|com_glossario_inline }}</p>
-      <div class="x3d-hero__acoes">
-        <a class="x3d-pilula x3d-pilula--cheia" href="{% url 'snifim:saber_mais' %}">Encontre seu snif</a>
-        <a class="x3d-pilula" href="#por-que">Saiba mais</a>
-      </div>
-    </div>
-
-    {# A cena: um "chão" isométrico (rotateX + rotateZ) com as peças em camadas (translateZ). #}
-    <div class="x3d-cena" aria-label="Mapa do site" role="navigation">
-      <div class="x3d-plano">
-        <div class="x3d-chao" aria-hidden="true"></div>
+{% comment %}
+EXPERIMENTO 3D (branch experimento/3d): a capa é a cena isométrica em TELA CHEIA, em CSS 3D.
+Cada peça leva a uma página; ao clicar, a cena dá zoom na peça antes de abrir (experimento-3d.js).
+Nada de imagem gerada: só a logo oficial (semel-branco.png) sobre a peça central.
+{% endcomment %}
+<section class="x3d-capa">
+  <div class="x3d-cena" role="navigation" aria-label="Mapa do site">
+    <div class="x3d-plano">
+      <div class="x3d-chao" aria-hidden="true"></div>
 
         {# Linhas tracejadas do centro até cada peça (no chão). #}
         <span class="x3d-fio" style="--x1:300px;--y1:300px;--x2:360px;--y2:-28px" aria-hidden="true"></span>
@@ -43,14 +37,14 @@ referência escolhida pelo dono do projeto. Nada de imagem gerada: só a logo of
         <span class="x3d-fio" style="--x1:300px;--y1:300px;--x2:360px;--y2:610px" aria-hidden="true"></span>
         <span class="x3d-fio" style="--x1:300px;--y1:300px;--x2:510px;--y2:490px" aria-hidden="true"></span>
 
-        {# Peça central: três camadas e a estrela oficial em cima. #}
-        <div class="x3d-centro" aria-hidden="true">
+        {# Peça central: três camadas e a estrela oficial em cima. Leva a "Quem somos". #}
+        <a class="x3d-centro" href="{% url 'movimento:quem_somos' %}" aria-label="Quem somos">
           <span class="x3d-centro__camada" style="--z:0"></span>
           <span class="x3d-centro__camada" style="--z:1"></span>
           <span class="x3d-centro__camada x3d-centro__topo" style="--z:2">
             {% if logos.semel_branco %}<img class="x3d-centro__semel" src="{% static logos.semel_branco %}" alt="">{% endif %}
           </span>
-        </div>
+        </a>
 
         {# Caixas empilhadas (alto da cena). #}
         {% url 'snifim:lista' as u_snifim %}{% url 'movimento:processo_educativo' as u_processo %}{% url 'movimento:atividades' as u_atividades %}
@@ -87,9 +81,20 @@ referência escolhida pelo dono do projeto. Nada de imagem gerada: só a logo of
         {# Nós com o arco girando (como os "carregando" da referência). #}
         <span class="x3d-no" style="--px:150px;--py:170px" aria-hidden="true"><span class="x3d-no__arco"></span></span>
         <span class="x3d-no" style="--px:200px;--py:420px" aria-hidden="true"><span class="x3d-no__arco"></span></span>
-      </div>
     </div>
   </div>
+
+  <div class="container x3d-capa__texto">
+    <h1 class="x3d-capa__titulo">{{ blocos.home_hero.titulo }}</h1>
+    <p class="x3d-capa__sub">{{ blocos.home_hero.texto|com_glossario_inline }}</p>
+    <div class="x3d-capa__acoes">
+      <a class="x3d-pilula x3d-pilula--cheia" href="{% url 'snifim:saber_mais' %}">Encontre seu snif</a>
+      <a class="x3d-pilula" href="#por-que">Saiba mais</a>
+    </div>
+  </div>
+
+  <p class="x3d-capa__dica" aria-hidden="true">Clique numa peça para explorar</p>
+  <a class="x3d-capa__rolar" href="#por-que" aria-label="Rolar para o conteúdo"></a>
 </section>
 
 <section class="argumentos" id="por-que">
