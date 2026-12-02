@@ -50,7 +50,9 @@ Regras:
   Analytics, pixels ou embeds (ex.: post do Instagram embutido). Link simples para fora pode.
   Se um dia entrar algo assim, precisa de banner de consentimento antes. Há um teste que
   garante isso (`apps/core/tests/test_privacidade.py`).
-- **Cookies:** hoje só os essenciais (sessão e CSRF), que não exigem consentimento.
+- **Cookies:** hoje só os essenciais (sessão e CSRF), que não exigem consentimento. A escolha
+  de tema claro/escuro fica no `localStorage` do navegador (não é dado pessoal, não vai ao
+  servidor) e está descrita no bloco `priv_dados`.
 - **Prazo de guarda:** todo dado pessoal tem prazo. Registros de login (django-axes: e-mail
   digitado, IP, navegador) ficam `RETENCAO_REGISTROS_DIAS` = 90 dias
   (`apps/contas/services.py`); o comando `python manage.py limpar_dados_pessoais` apaga o que
@@ -114,6 +116,17 @@ A fazer, por fase:
   sem ele pedir. Os exemplos visuais do documento do cliente foram feitos por IA: usar o texto.
 - Contraste: texto branco sobre `--vermelho`/`--vermelho-escuro`; no fundo vermelho, botões
   principais são brancos com texto vermelho.
+- **Modo escuro** (dez/2026): segue o sistema (`prefers-color-scheme`) e o botão de sol/lua do
+  topo, que grava `data-tema="claro|escuro"` no `<html>` e no `localStorage` (só no navegador).
+  **O vermelho da marca não muda**; as cores são separadas por papel:
+  `--vermelho` = fundos e botões (igual nos dois modos); `--vermelho-texto` e
+  `--vermelho-texto-forte` = vermelho usado como TEXTO (mais claro no escuro, para contraste);
+  `--fundo`/`--superficie` = fundos de página, topo, cartões e campos; `--escuro` = faixas
+  pretas ("Próxima página", dica do glossário). **Nunca usar `--branco` como fundo de página nem
+  `--texto` como fundo de faixa**: no escuro eles invertem. Texto vermelho sobre botão branco usa
+  `--vermelho` (o botão continua branco). A paleta escura aparece duas vezes no CSS (botão e
+  sistema) e um teste confere que são iguais e que o contraste passa de 4,5:1.
+  Logo no escuro: `semel.png` tem fundo branco, então o topo troca para `semel-branco.png`.
 
 ### Layout (referência: template Wix "Empresa de IA, monocromático")
 

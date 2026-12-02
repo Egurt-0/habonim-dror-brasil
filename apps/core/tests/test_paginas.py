@@ -84,7 +84,7 @@ def test_slogan_editado_aparece_no_rodape(client):
 @pytest.mark.django_db
 def test_logos_oficiais_aparecem(client):
     html = client.get(reverse("core:home")).content.decode()
-    assert 'class="marca__semel" src="/static/img/logos/semel.png"' in html
+    assert 'class="marca__semel marca__semel--claro" src="/static/img/logos/semel.png"' in html
     assert '<link rel="icon" href="/static/img/logos/semel-circulo.png">' in html
     assert 'class="hero__semel" src="/static/img/logos/semel-branco.png"' in html
     assert 'class="chamada__logo" src="/static/img/logos/logo-completo.png"' in html

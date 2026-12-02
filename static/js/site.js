@@ -178,4 +178,31 @@ document.addEventListener("DOMContentLoaded", () => {
       document.querySelectorAll(".termo.ativo").forEach((t) => t.classList.remove("ativo"));
     }
   });
+  // Modo escuro: o botão do topo alterna entre claro e escuro e grava a escolha só neste
+  // navegador (localStorage "tema"). Sem escolha, o site segue o sistema (prefers-color-scheme).
+  const temaBotao = document.querySelector(".tema-botao");
+  if (temaBotao) {
+    const raiz = document.documentElement;
+    const sistemaEscuro = window.matchMedia("(prefers-color-scheme: dark)");
+    const temaAtual = () => raiz.dataset.tema || (sistemaEscuro.matches ? "escuro" : "claro");
+    const atualizarBotao = () => {
+      const escuro = temaAtual() === "escuro";
+      temaBotao.setAttribute("aria-pressed", String(escuro));
+      temaBotao.setAttribute("aria-label", escuro ? "Ativar modo claro" : "Ativar modo escuro");
+    };
+    temaBotao.hidden = false;
+    atualizarBotao();
+    temaBotao.addEventListener("click", () => {
+      const novo = temaAtual() === "escuro" ? "claro" : "escuro";
+      raiz.dataset.tema = novo;
+      try {
+        localStorage.setItem("tema", novo);
+      } catch (erro) {
+        // Navegação privada ou armazenamento bloqueado: vale só até fechar a página.
+      }
+      atualizarBotao();
+    });
+    // Quem não escolheu acompanha a troca do sistema com a página aberta.
+    sistemaEscuro.addEventListener("change", atualizarBotao);
+  }
 });
