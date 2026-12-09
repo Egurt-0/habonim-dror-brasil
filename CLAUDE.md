@@ -131,7 +131,7 @@ A fazer, por fase:
 ### Layout (referência: template Wix "Empresa de IA, monocromático")
 
 - **Fotos em tela cheia**: o hero da home usa as fotos de `static/img/fundos/` (trocam sozinhas
-  a cada 7 s); os cabeçalhos das páginas internas usam `static/img/paginas/<pagina>.jpg`. Sem
+  a cada 7 s; só a 1ª vem no HTML, as outras o `site.js` baixa uma de cada vez); os cabeçalhos das páginas internas usam `static/img/paginas/<pagina>.jpg`. Sem
   foto, o fundo é vermelho. Véu escuro por cima da foto para o texto branco ficar legível.
 - **Grade de tópicos** na home: cada card é um tópico (model `core.Topico`, editável no admin)
   com foto (`static/img/topicos/<slug>.jpg`), título, frase curta e **"Saiba mais →"**.

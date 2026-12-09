@@ -16,7 +16,8 @@
   {% if fotos_fundo %}
     <div class="hero__fotos" aria-hidden="true">
       {% for foto in fotos_fundo %}
-        <div class="hero__foto{% if forloop.first %} ativa{% endif %}" style="background-image: url('{% static foto %}')"></div>
+        {# Só a 1ª vem com a foto; as outras carregam uma de cada vez, antes de aparecer (site.js). #}
+        {% if forloop.first %}<div class="hero__foto ativa" style="background-image: url('{% static foto %}')"></div>{% else %}<div class="hero__foto" data-foto="{% static foto %}"></div>{% endif %}
       {% endfor %}
     </div>
   {% endif %}
