@@ -113,7 +113,13 @@ def test_topico_sem_foto_fica_vermelho_e_com_foto_usa_imagem(client, monkeypatch
     original = imagens.achar
     monkeypatch.setattr(
         "apps.core.imagens.achar",
-        lambda c: "img/topicos/pilares.jpg" if c == "img/topicos/pilares" else original(c),
+        lambda c: (
+            "img/topicos/pilares.jpg"
+            if c == "img/topicos/pilares"
+            else None
+            if c.startswith("img/topicos/")
+            else original(c)
+        ),
     )
     html = client.get(reverse("core:home")).content.decode()
     assert "url('/static/img/topicos/pilares.jpg')" in html
@@ -125,7 +131,9 @@ def test_fotos_de_fundo_da_home(client, monkeypatch):
     fotos = ["img/fundos/a.jpg", "img/fundos/b.jpg"]
     monkeypatch.setattr("apps.core.views.fotos_de_fundo", lambda: fotos)
     html = client.get(reverse("core:home")).content.decode()
-    assert html.count("url('/static/img/fundos/") == 2
+    # Só a 1ª vem com a foto; a 2ª é baixada pelo site.js antes de aparecer.
+    assert html.count("url('/static/img/fundos/") == 1
+    assert 'data-foto="/static/img/fundos/b.jpg"' in html
     assert "hero--sem-foto" not in html
 
 

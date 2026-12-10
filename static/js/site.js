@@ -60,13 +60,37 @@ document.addEventListener("DOMContentLoaded", () => {
   // Fotos do fundo da home: troca suave a cada 7 segundos (se houver mais de uma).
   const fotos = document.querySelectorAll(".hero__foto");
   const semMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Só a 1ª foto vem no HTML; cada próxima é baixada enquanto a atual está na tela, e só troca
+  // quando já carregou (com muitas fotos, a home não baixa todas de uma vez).
+  const carregando = new Map();
+  const carregarFoto = (el) => {
+    if (!el.dataset.foto) return Promise.resolve();
+    if (carregando.has(el)) return carregando.get(el);
+    const url = el.dataset.foto;
+    const promessa = new Promise((ok) => {
+      const img = new Image();
+      img.onload = img.onerror = () => {
+        el.style.backgroundImage = `url("${url}")`;
+        delete el.dataset.foto;
+        esconderPonto(el);
+        ok();
+      };
+      img.src = url;
+    });
+    carregando.set(el, promessa);
+    return promessa;
+  };
   if (fotos.length > 1 && !semMovimento) {
     let atual = 0;
-    setInterval(() => {
+    const trocar = async () => {
+      await carregarFoto(fotos[(atual + 1) % fotos.length]);
       fotos[atual].classList.remove("ativa");
       atual = (atual + 1) % fotos.length;
       fotos[atual].classList.add("ativa");
-    }, 7000);
+      setTimeout(trocar, 7000);
+    };
+    carregarFoto(fotos[1]);
+    setTimeout(trocar, 7000);
   }
 
   // Fotos com um ponto a esconder (CSS --esconder-x/--esconder-y, frações da foto): posiciona
